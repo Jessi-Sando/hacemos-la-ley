@@ -24,7 +24,7 @@ Opcional, con servidor local: `python -m http.server 8000` dentro de esta carpet
 4. En uno o dos minutos queda publicado en `https://<tu-usuario>.github.io/hacemos-la-ley/`.
 
 ## Pendientes / desarrollos futuros
-- Audios reales del podcast (cada episodio en `js/data.js` tiene `audio: null`).
+- Audios reales del podcast: guardar el archivo en `assets/audio/` y en `js/data.js` cambiar `audio: null` por la ruta (por ejemplo `'assets/audio/ep1.mp3'`). Aparece un reproductor y la transcripción queda desplegable.
 - Ilustración de portada definitiva.
 - Revisión docente de las simplificaciones institucionales señaladas en la app.
 - Partidas grupales, archivo de experiencias y panel docente (requieren servidor).

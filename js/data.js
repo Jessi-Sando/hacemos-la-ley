@@ -95,7 +95,7 @@ HLL.DATA = {
     {
       id: 'f1', kind: 'campaña', author: 'Valentina Ríos', handle: '@vale.rios', tag: 'Campaña juvenil',
       time: 'hace 3 días', avatar: 'VR', roles: ['organizacion', 'diputado'],
-      text: '«No alcanza con pedirles a los estudiantes que se cuiden. Necesitamos que las escuelas tengan herramientas, capacitación y acompañamiento. Queremos que esto deje de depender de la buena voluntad de cada institución». Arrancamos #NadieSeBancaSolo 💛',
+      text: '«No alcanza con pedirles a los estudiantes que se cuiden. Necesitamos que las escuelas tengan herramientas, capacitación y acompañamiento. Queremos que esto deje de depender de la buena voluntad de cada institución». Arrancamos con #NoAlAcosoDigital 💛',
       reveals: ['p1', 'p2', 'p3'],
       comments: [
         { a: 'Tomi B.', t: 'En mi escuela nadie sabía qué hacer cuando pasó lo del grupo. Firmo.' },
@@ -218,7 +218,10 @@ HLL.DATA = {
       body: '«Me enteré tarde de lo que le pasaba a mi hijo. Nadie de la escuela nos avisó y yo no sabía cómo preguntarle. Las familias también necesitamos orientación».',
       roles: ['organizacion', 'diputado', 'periodista'] },
 
-    /* ---- Podcast «Voces del debate» (ficticio) ---- */
+    /* ---- Podcast «Voces del debate» (ficticio) ----
+     Para sumar un audio: guardá el archivo en assets/audio/ y reemplazá
+     audio: null por su ruta, por ejemplo audio: 'assets/audio/ep1.mp3'.
+     Con audio: null solo se muestra la transcripción (no hay reproductor falso). */
     { id: 'pod1', type: 'podcast', real: false, title: 'Voces del debate · Ep. 1 «Lo que pasa en el grupo»',
       origin: 'Podcast ficticio — transcripción', audio: null,
       transcript: [

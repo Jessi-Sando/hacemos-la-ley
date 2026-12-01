@@ -176,6 +176,14 @@
   /* 4 · INVESTIGAR PARA DECIDIR (dossier)                              */
   /* ================================================================ */
   const TYPE_LABEL = { institucional: 'Documento institucional', antecedente: 'Antecedente normativo', especialista: 'Especialista', perspectiva: 'Perspectiva contrapuesta', testimonio: 'Testimonio', podcast: 'Podcast «Voces del debate»' };
+  function podcastHtml(s) {
+    const lines = '<dl>' + s.transcript.map((l) => '<dt>' + esc(l[0]) + '</dt><dd>' + esc(l[1]) + '</dd>').join('') + '</dl>';
+    if (s.audio) {
+      return '<div class="podcast"><audio controls preload="none" src="' + esc(s.audio) + '" aria-label="Audio: ' + esc(s.title) + '"></audio>' +
+        '<details><summary>Leer la transcripción</summary>' + lines + '</details></div>';
+    }
+    return '<div class="podcast"><p class="audio-note">🎧 Audio en producción. Por ahora, leé la transcripción.</p>' + lines + '</div>';
+  }
   const investigar = {
     filter: 'todos',
     render(st) {
@@ -188,7 +196,7 @@
         return '<article class="doc' + (s.real ? ' doc-real' : ' doc-fic') + (p ? ' picked' : '') + '" aria-labelledby="' + s.id + '-t">' +
           '<header><span class="dtype">' + TYPE_LABEL[s.type] + '</span>' + badge(s.real) + roleHint(st, s.roles) + '</header>' +
           '<h3 id="' + s.id + '-t">' + esc(s.title) + '</h3><p class="origin">' + esc(s.origin) + '</p>' +
-          (s.transcript ? '<div class="podcast"><p class="audio-note">🎧 Audio en producción. Por ahora, leé la transcripción.</p><dl>' + s.transcript.map((l) => '<dt>' + esc(l[0]) + '</dt><dd>' + esc(l[1]) + '</dd>').join('') + '</dl></div>' : '<p>' + esc(s.body) + '</p>') +
+          (s.transcript ? podcastHtml(s) : '<p>' + esc(s.body) + '</p>') +
           (s.link ? '<p class="small"><a href="' + s.link.href + '" target="_blank" rel="noopener">' + esc(s.link.label) + ' ↗</a> · verificá el texto vigente.</p>' : '') +
           '<button type="button" class="btn ' + (p ? 'ghost' : 'secondary') + ' sm" data-pick="' + s.id + '" aria-pressed="' + !!p + '">' + (p ? 'Quitar de mi ficha' : 'Usar como evidencia') + '</button>' +
           '</article>';

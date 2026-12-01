@@ -333,6 +333,8 @@ fieldset.choices.scroll { max-height: 260px; overflow: auto; border: 1px solid #
 .podcast dl { margin: 0; }
 .podcast dt { font-weight: 700; color: #6A4C93; margin-top: .4rem; }
 .podcast dd { margin: 0; }
+.podcast audio { width: 100%; margin: .3rem 0 .4rem; }
+.podcast summary { cursor: pointer; font-weight: 700; color: #6A4C93; }
 .audio-note { font-size: .85rem; font-weight: 700; color: #6A4C93; margin-bottom: .2rem; }
 
 /* ---------------- Papel / expediente ---------------- */
