@@ -48,7 +48,7 @@
       '<p class="lead">' + (lead || esc(s.desc)) + '</p></div></header>';
   }
   function demoNote(text) {
-    return '<p class="note demo-note"><span class="badge demo">Demostrativo</span> ' + (text || 'Las escuelas, cursos y producciones de este espacio son ejemplos inventados para mostrar cómo funcionaría. Lo que cargues se guarda solo en este navegador.') + '</p>';
+    return '<p class="note demo-note"><span class="badge demo">Demostrativo</span> ' + (text || ('Las escuelas, cursos y producciones de este espacio son ejemplos inventados para mostrar cómo funcionaría.' + (remoteOn() ? ' Los aportes que envíes llegan al equipo docente y se publican solo si los aprueba.' : ' Lo que cargues se guarda solo en este navegador.'))) + '</p>';
   }
   function relatedLinks(list) {
     if (!list || !list.length) return '';
@@ -104,29 +104,47 @@
     else input = '<input type="text" id="' + id + '" name="' + d.id + '" maxlength="' + (d.max || 140) + '" value="' + esc(val || '') + '"' + req + '>';
     return '<div class="field' + (d.half ? ' half' : '') + '"><label for="' + id + '">' + esc(d.label) + (d.min ? '' : ' <span class="opt-l">(opcional)</span>') + '</label>' + (d.hint ? '<p class="hint">' + esc(d.hint) + '</p>' : '') + input + '</div>';
   }
+  const R = () => HLL.remote;
+  const remoteOn = () => !!(HLL.remote && HLL.remote.enabled);
   function formBlock(space, cfg) {
     const pre = takePrefill(space) || {};
+    const intro = remoteOn()
+      ? 'Al enviar, tu aporte llega a una planilla que administra el equipo docente. Solo se publica en el sitio si un docente lo aprueba. También queda una copia en este navegador.'
+      : (cfg.intro || 'Tu aporte se guarda en este navegador con estado «pendiente de revisión docente». No se publica ni se comparte: podés exportarlo y entregarlo.');
     return '<section class="formblock" id="form-' + space + '" aria-labelledby="form-' + space + '-t"><h2 id="form-' + space + '-t">' + esc(cfg.title) + '</h2>' +
-      '<p class="small">' + esc(cfg.intro || 'Tu aporte se guarda en este navegador con estado «pendiente de revisión docente». No se publica ni se comparte: podés exportarlo y entregarlo.') + '</p>' +
-      (Object.keys(pre).length ? '<p class="note">Completamos algunos campos a partir del contenido que elegiste. Revisalos antes de guardar.</p>' : '') +
+      '<p class="small">' + esc(intro) + '</p>' +
+      (Object.keys(pre).length ? '<p class="note">Completamos algunos campos a partir del contenido que elegiste. Revisalos antes de ' + (remoteOn() ? 'enviar' : 'guardar') + '.</p>' : '') +
       '<form data-form="' + space + '" novalidate><div class="fields">' + cfg.fields.map((d) => field(space, d, pre[d.id])).join('') + '</div>' +
+      '<div class="hp" aria-hidden="true"><label for="hp-' + space + '">No completar</label><input type="text" id="hp-' + space + '" name="hp" tabindex="-1" autocomplete="off"></div>' +
       '<p class="small muted">No incluyas nombres completos, datos de contacto ni relatos personales de situaciones de acoso.</p>' +
-      '<div class="errors" role="alert" tabindex="-1"></div><button type="submit" class="btn primary">' + esc(cfg.submit || 'Guardar aporte') + '</button></form>' +
+      '<div class="errors" role="alert" tabindex="-1"></div><button type="submit" class="btn primary">' + esc(remoteOn() ? 'Enviar a revisión docente' : (cfg.submit || 'Guardar aporte')) + '</button></form>' +
       myList(space, cfg) + '</section>';
   }
   function myList(space, cfg) {
-    const list = contrib.list(space);
-    if (!list.length) return '<p class="empty">Todavía no guardaste aportes en este espacio.</p>';
-    return '<h3>Tus aportes en este navegador (' + list.length + ')</h3><ul class="mylist">' + list.map((x) =>
-      '<li><div><span class="status-chip">' + esc(x.status || 'Pendiente de revisión docente') + '</span> <strong>' + esc(x[cfg.titleField || 'title'] || 'Sin título') + '</strong><br><span class="small muted">' + new Date(x.date).toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' }) + ' · solo visible para vos</span></div>' +
-      '<div class="row wrap">' + (cfg.extraAction ? cfg.extraAction(x) : '') + '<button type="button" class="linkbtn" data-cdel="' + x.id + '">Eliminar</button></div></li>').join('') + '</ul>' +
+    const published = new Set(comm(space).map((c) => c.id));
+    const list = contrib.list(space).map((x) => published.has(x.remoteId) ? Object.assign({}, x, { status: 'Aprobado y publicado' }) : x);
+    if (!list.length) return '<p class="empty">Todavía no ' + (remoteOn() ? 'enviaste' : 'guardaste') + ' aportes en este espacio.</p>';
+    return '<h3>Tus aportes (' + list.length + ')</h3><ul class="mylist">' + list.map((x) =>
+      '<li><div><span class="status-chip' + (x.failed ? ' fail' : x.remoteId ? ' sent' : '') + '">' + esc(x.status || 'Pendiente de revisión docente') + '</span> <strong>' + esc(x[cfg.titleField || 'title'] || 'Sin título') + '</strong><br><span class="small muted">' + new Date(x.date).toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' }) + (x.remoteId ? ' · enviado a la planilla docente' : ' · guardado solo en este navegador') + '</span></div>' +
+      '<div class="row wrap">' + (x.failed && remoteOn() ? '<button type="button" class="btn secondary sm" data-cretry="' + x.id + '">Reintentar envío</button>' : '') + (cfg.extraAction && !remoteOn() ? cfg.extraAction(x) : '') + '<button type="button" class="linkbtn" data-cdel="' + x.id + '">Quitar de esta lista</button></div></li>').join('') + '</ul>' +
       '<div class="row wrap"><button type="button" class="btn secondary sm" data-cexp="txt">Exportar (.txt)</button><button type="button" class="btn ghost sm" data-cexp="json">Exportar (.json)</button></div>';
+  }
+  /* Envía a la planilla si está configurada; devuelve los datos de estado */
+  async function deliver(space, fields, localStatus) {
+    if (!remoteOn()) return { status: localStatus };
+    try {
+      const res = await R().send(space, fields);
+      return { status: 'Enviado · pendiente de revisión docente', remoteId: res.id || 'ok', failed: false };
+    } catch (err) {
+      return { status: 'No se pudo enviar · guardado solo aquí', failed: true };
+    }
   }
   function bindForm(root, space, cfg, rerender) {
     const form = root.querySelector('[data-form="' + space + '"]');
     if (!form) return;
-    form.addEventListener('submit', (e) => {
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (form.elements.hp && form.elements.hp.value) return; // robot
       const data = {}; const errs = [];
       cfg.fields.forEach((d) => {
         const v = (form.elements[d.id].value || '').trim(); data[d.id] = v;
@@ -134,15 +152,46 @@
       });
       const box = form.querySelector('.errors');
       if (errs.length) { box.innerHTML = '<ul>' + errs.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul>'; box.focus(); return; }
-      data.status = cfg.initialStatus || 'Pendiente de revisión docente';
-      if (!contrib.add(space, data)) { toast('El navegador no permite guardar datos locales.', 'warn'); return; }
-      toast('Guardado en este navegador. No se publicó.', 'ok');
+      const btn = form.querySelector('button[type="submit"]');
+      btn.disabled = true; const label = btn.textContent; btn.textContent = remoteOn() ? 'Enviando…' : 'Guardando…';
+      const st = await deliver(space, Object.assign({}, data), cfg.initialStatus || 'Pendiente de revisión docente');
+      btn.disabled = false; btn.textContent = label;
+      if (!contrib.add(space, Object.assign(data, st)) && !st.remoteId) { toast('El navegador no permite guardar datos locales.', 'warn'); return; }
+      if (!remoteOn()) toast('Guardado en este navegador. No se publicó.', 'ok');
+      else if (st.failed) toast('No se pudo enviar. Quedó guardado aquí: podés reintentar.', 'warn');
+      else toast('Enviado. Se publicará cuando un docente lo apruebe.', 'ok');
       rerender();
       const f = document.getElementById('form-' + space); if (f) f.scrollIntoView({ block: 'start' });
     });
-    root.querySelectorAll('[data-cdel]').forEach((b) => b.addEventListener('click', () => confirmBox('¿Eliminar el aporte?', 'Se borrará de este navegador.', 'Eliminar', () => { contrib.remove(space, b.dataset.cdel); rerender(); })));
+    root.querySelectorAll('[data-cdel]').forEach((b) => b.addEventListener('click', () => confirmBox('¿Quitar el aporte de esta lista?', remoteOn() ? 'Se borra la copia de este navegador. Si ya fue enviado, sigue en la planilla docente.' : 'Se borrará de este navegador.', 'Quitar', () => { contrib.remove(space, b.dataset.cdel); rerender(); })));
+    root.querySelectorAll('[data-cretry]').forEach((b) => b.addEventListener('click', async () => {
+      const x = contrib.list(space).find((i) => i.id === b.dataset.cretry); if (!x) return;
+      b.disabled = true; b.textContent = 'Enviando…';
+      const fields = {}; cfg.fields.forEach((d) => { fields[d.id] = x[d.id] || ''; });
+      const st = await deliver(space, fields, x.status);
+      contrib.update(space, x.id, st); rerender();
+      toast(st.failed ? 'Sigue sin poder enviarse. Probá más tarde.' : 'Enviado a revisión docente.', st.failed ? 'warn' : 'ok');
+    }));
     root.querySelectorAll('[data-cexp]').forEach((b) => b.addEventListener('click', () => exportContrib(space, cfg, b.dataset.cexp)));
     if (cfg.bindExtra) cfg.bindExtra(root, rerender);
+  }
+
+  /* Aportes aprobados por docentes (desde la planilla) */
+  const comm = (space) => (remoteOn() && R().loaded && !R().error) ? R().approved(space) : [];
+  const yearOf = (x) => new Date(x.date).getFullYear() || new Date().getFullYear();
+  const commBadge = '<span class="badge comm" title="Enviado por la comunidad y aprobado por docentes">Comunidad · aprobado</span>';
+  function commStatus() {
+    if (!remoteOn()) return '';
+    if (!R().loaded) return '<p class="small muted" role="status">Cargando aportes de la comunidad…</p>';
+    if (R().error) return '<p class="note small">' + esc(R().error) + ' Se muestran solo los contenidos de demostración.</p>';
+    return '';
+  }
+  function communityBlock(space, title, renderItem) {
+    if (!remoteOn()) return '';
+    const list = comm(space);
+    const inner = !R().loaded || R().error ? commStatus()
+      : list.length ? '<div class="artgrid">' + list.map(renderItem).join('') + '</div>' : '<p class="empty">Todavía no hay aportes aprobados en este espacio.</p>';
+    return '<section class="community" aria-labelledby="cm-' + space + '"><h2 class="sectitle" id="cm-' + space + '">' + esc(title) + '</h2><p class="small">Enviados por estudiantes y docentes, y aprobados por el equipo docente.</p>' + inner + '</section>';
   }
   function exportContrib(space, cfg, kind) {
     const list = contrib.list(space);
@@ -194,7 +243,7 @@
           '<li>' + badgeOf('fic') + ' Parte del universo narrativo: personajes, casos y hechos inventados.</li>' +
           '<li>' + badgeOf('real') + ' Normas e información institucional real, resumida. Verificá siempre el texto oficial.</li>' +
           '<li>' + badgeOf('demo') + ' Ejemplos inventados que muestran cómo funcionaría un espacio con escuelas reales.</li></ul>' +
-          '<p class="small">En esta maqueta, todo lo que cargás se guarda solo en tu navegador. Publicar producciones, moderar y compartir entre escuelas queda para una segunda etapa. <button type="button" class="linkbtn" data-action="como">Ver qué es local y qué es futuro</button></p></section>' +
+          '<p class="small">' + (remoteOn() ? 'Los aportes se envían a una planilla que administra el equipo docente y se publican solo si un docente los aprueba. Usuarios, registro institucional y archivo permanente quedan para una etapa siguiente. ' : 'En esta maqueta, todo lo que cargás se guarda solo en tu navegador. Publicar producciones, moderar y compartir entre escuelas queda para una segunda etapa. ') + '<button type="button" class="linkbtn" data-action="como">Ver qué es local y qué es futuro</button></p></section>' +
         '</section>';
     },
     bind() {}
@@ -241,6 +290,11 @@
               relatedLinks(ep.related) + '</div></li>';
           }).join('') + '</ol></section>';
       });
+      html += communityBlock('podcast', 'Propuestas de episodios de la comunidad', (x) => {
+        const f = x.fields;
+        return '<article class="artcard"><p class="ep-meta"><span class="ptag">' + (f.kind === 'experiencia' ? 'Experiencias' : 'Ficción') + '</span> ' + commBadge + '</p><h3>' + esc(f.title) + '</h3><p>' + esc(f.desc) + '</p>' +
+          '<details><summary>Guion o preguntas</summary>' + nl2p(f.script) + '</details><p class="small muted">' + esc(f.curso || '') + ' · ' + esc(school(f.school).name) + ' · ' + yearOf(x) + ' · propuesta, todavía sin audio</p></article>';
+      });
       html += formBlock('podcast', podcastForm) + otherSpaces('podcast');
       return '<section class="screen space">' + html + '</section>';
     },
@@ -266,23 +320,27 @@
       { id: 'sources', label: 'Fuentes consultadas', type: 'textarea', rows: 2, hint: 'En la sección de experiencias reales, indicá fuentes verificables.' }
     ]
   };
+  const allArticles = () => U.articles.concat(comm('diario').map((x) => ({
+    id: 'c-' + x.id, community: true, section: x.fields.section === 'experiencia' ? 'experiencia' : 'ficcion', title: x.fields.title, lead: x.fields.lead,
+    body: x.fields.body + (x.fields.sources ? '\n\nFuentes: ' + x.fields.sources : ''), school: x.fields.school, curso: x.fields.curso || 'Redacción', year: yearOf(x), topic: x.fields.topic, related: [] })));
   const sectionLabel = (s) => s === 'ficcion' ? 'Ficción' : 'Experiencias reales';
   function articleCard(a, big) {
-    return '<article class="artcard' + (big ? ' big' : '') + ' sec-' + a.section + '"><p class="ep-meta"><span class="ptag">' + sectionLabel(a.section) + '</span> ' + badgeOf(a.section === 'ficcion' ? 'fic' : 'demo') + '</p>' +
+    return '<article class="artcard' + (big ? ' big' : '') + ' sec-' + a.section + '"><p class="ep-meta"><span class="ptag">' + sectionLabel(a.section) + '</span> ' + (a.community ? commBadge : badgeOf(a.section === 'ficcion' ? 'fic' : 'demo')) + '</p>' +
       '<h3><a href="#/diario/' + a.id + '">' + esc(a.title) + '</a></h3><p>' + esc(a.lead) + '</p><p class="small muted">' + esc(a.curso) + ' · ' + esc(school(a.school).name) + ' · ' + a.year + ' · ' + esc(a.topic) + '</p></article>';
   }
   const diario = {
     render(st, param) {
-      const art = param && U.articles.find((a) => a.id === param);
+      const art = param && allArticles().find((a) => a.id === param);
       if (art) {
         return '<section class="screen space"><p><a href="#/diario">← Volver a La letra chica</a></p><article class="article paper">' +
-          '<p class="ep-meta"><span class="ptag">' + sectionLabel(art.section) + '</span> ' + badgeOf(art.section === 'ficcion' ? 'fic' : 'demo') + '</p>' +
+          '<p class="ep-meta"><span class="ptag">' + sectionLabel(art.section) + '</span> ' + (art.community ? commBadge : badgeOf(art.section === 'ficcion' ? 'fic' : 'demo')) + '</p>' +
           '<h1 tabindex="-1" class="art-title">' + esc(art.title) + '</h1><p class="lead">' + esc(art.lead) + '</p>' +
           '<dl class="artmeta"><div><dt>Redacción</dt><dd>' + esc(art.curso) + '</dd></div><div><dt>Escuela</dt><dd>' + esc(school(art.school).name) + '</dd></div><div><dt>Año</dt><dd>' + art.year + '</dd></div><div><dt>Tema</dt><dd>' + esc(art.topic) + '</dd></div></dl>' +
           nl2p(art.body) + relatedLinks(art.related) + '</article>' + otherSpaces('diario') + '</section>';
       }
       const f = fstate('diario');
-      const list = U.articles.filter((a) => match(a, f, { q: (a) => a.title + ' ' + a.lead + ' ' + a.body }));
+      const every = allArticles();
+      const list = every.filter((a) => match(a, f, { q: (a) => a.title + ' ' + a.lead + ' ' + a.body }));
       const filtering = Object.values(f).some(Boolean);
       const featured = U.articles.filter((a) => a.featured);
       return '<section class="screen space">' + spaceHead('diario', 'Medio producido por estudiantes con dos secciones bien diferenciadas: <strong>ficción</strong> (sucesos nuevos del universo narrativo) y <strong>experiencias reales</strong> (debates, visitas, entrevistas y proyectos escolares).') +
@@ -290,7 +348,7 @@
         (filtering ? '' : '<section class="frontpage" aria-label="Portada editorial"><h2 class="sectitle">Portada</h2><div class="frontgrid">' + featured.map((a) => articleCard(a, true)).join('') + '</div></section>') +
         '<h2 class="sectitle">Archivo</h2>' +
         filterBar('diario', [{ type: 'search', placeholder: 'Buscar en las notas' }, { key: 'section', label: 'Sección', options: [['ficcion', 'Ficción'], ['experiencia', 'Experiencias reales']] }, { key: 'school', label: 'Escuela', options: schoolOpts() }, { key: 'year', label: 'Año', options: U.years }, { key: 'topic', label: 'Tema', options: U.topics }]) +
-        countLine(list.length, U.articles.length) +
+        commStatus() + countLine(list.length, every.length) +
         (list.length ? '<div class="artgrid">' + list.map((a) => articleCard(a)).join('') + '</div>' : '<p class="empty">No hay notas con esos filtros.</p>') +
         formBlock('diario', diarioForm) + otherSpaces('diario') + '</section>';
     },
@@ -301,6 +359,9 @@
   /* 03 · LA PLAZA                                                     */
   /* ================================================================ */
   const VKEY = 'hll-plaza-votos-v1';
+  const myVote = (x) => x == null ? null : typeof x === 'number' ? x : x.i;
+  const voteTime = (x) => x && typeof x === 'object' ? x.t : 0;
+  let communityPostsCache = [];
   const votes = { get() { try { return JSON.parse(localStorage.getItem(VKEY) || '{}'); } catch (e) { return {}; } }, set(v) { try { localStorage.setItem(VKEY, JSON.stringify(v)); } catch (e) { /* nada */ } } };
   const plazaForm = {
     title: 'Publicá en La Plaza', titleField: 'text', submit: 'Enviar a moderación',
@@ -320,42 +381,61 @@
       const f = fstate('plaza');
       const myComments = contrib.list('plaza-comentarios');
       const v = votes.get();
-      const list = U.plaza.filter((p) => match(p, f, {}));
+      const communityPosts = comm('plaza').map((x) => {
+        const opts = x.fields.type === 'Encuesta' ? String(x.fields.options || '').split(';').map((o) => o.trim()).filter(Boolean).slice(0, 6) : null;
+        return { id: 'c-' + x.id, community: true, type: x.fields.type, topic: x.fields.topic, school: x.fields.school, curso: x.fields.curso || '', year: yearOf(x), text: x.fields.text,
+          options: opts && opts.length > 1 ? opts : null, votes: opts ? opts.map(() => 0) : null, comments: [] };
+      });
+      communityPostsCache = communityPosts;
+      const everyPost = communityPosts.concat(U.plaza);
+      const list = everyPost.filter((p) => match(p, f, {}));
+      const approvedComments = comm('plaza-comentarios');
       const post = (p) => {
         let poll = '';
         if (p.options) {
-          const counts = p.options.map((o, i) => p.votes[i] + (v[p.id] === i ? 1 : 0));
-          const tot = counts.reduce((a, b) => a + b, 0);
-          poll = v[p.id] == null
+          const remote = remoteOn() ? R().votesFor(p.id, p.options.length) : p.options.map(() => 0);
+          const mineCounts = (i) => (myVote(v[p.id]) === i && !(remoteOn() && R().loadedAt > voteTime(v[p.id]))) ? 1 : 0;
+          const counts = p.options.map((o, i) => p.votes[i] + remote[i] + mineCounts(i));
+          const tot = counts.reduce((a, b) => a + b, 0) || 1;
+          poll = myVote(v[p.id]) == null
             ? '<fieldset class="choices"><legend class="sr">Votá una opción</legend>' + p.options.map((o, i) => '<button type="button" class="pollopt" data-vote="' + p.id + '" data-i="' + i + '">' + esc(o) + '</button>').join('') + '</fieldset>'
-            : '<ul class="pollres">' + p.options.map((o, i) => '<li' + (v[p.id] === i ? ' class="mine"' : '') + '><span>' + esc(o) + (v[p.id] === i ? ' (tu voto)' : '') + '</span><span class="pollbar"><i style="width:' + Math.round(counts[i] / tot * 100) + '%"></i></span><strong>' + Math.round(counts[i] / tot * 100) + '%</strong></li>').join('') + '</ul><p class="small muted">Votos de ejemplo más el tuyo, guardado solo en este navegador.</p>';
+            : '<ul class="pollres">' + p.options.map((o, i) => '<li' + (myVote(v[p.id]) === i ? ' class="mine"' : '') + '><span>' + esc(o) + (myVote(v[p.id]) === i ? ' (tu voto)' : '') + '</span><span class="pollbar"><i style="width:' + Math.round(counts[i] / tot * 100) + '%"></i></span><strong>' + Math.round(counts[i] / tot * 100) + '%</strong></li>').join('') + '</ul><p class="small muted">' + (remoteOn() ? (p.community ? 'Votos registrados en la planilla.' : 'Votos de ejemplo más los registrados en la planilla.') : 'Votos de ejemplo más el tuyo, guardado solo en este navegador.') + '</p>';
         }
-        const mine = myComments.filter((c) => c.postId === p.id);
-        return '<article class="plazapost" id="post-' + p.id + '"><header><span class="ptag">' + esc(p.type) + '</span> <span class="small muted">' + esc(p.topic) + '</span> ' + badgeOf('demo') + '</header>' +
+        const approvedIds = new Set(approvedComments.map((c) => c.id));
+        const mine = myComments.filter((c) => c.postId === p.id && !approvedIds.has(c.remoteId));
+        return '<article class="plazapost" id="post-' + p.id + '"><header><span class="ptag">' + esc(p.type) + '</span> <span class="small muted">' + esc(p.topic) + '</span> ' + (p.community ? commBadge : badgeOf('demo')) + '</header>' +
           '<p class="pp-text">' + esc(p.text) + '</p><p class="small muted">' + esc(p.curso) + ' · ' + esc(school(p.school).name) + ' · ' + p.year + '</p>' + poll +
           '<ul class="comments">' + p.comments.map((c) => '<li><strong>' + esc(c.curso) + ', ' + esc(school(c.school).name) + ':</strong> ' + esc(c.text) + ' <span class="small muted">· moderado</span></li>').join('') +
-            mine.map((c) => '<li class="pending"><strong>Tu comentario:</strong> ' + esc(c.text) + ' <span class="small">· pendiente de moderación, solo visible para vos</span></li>').join('') + '</ul>' +
+            approvedComments.filter((c) => c.fields.postId === p.id).map((c) => '<li><strong>' + esc(c.fields.curso || 'Comunidad') + (c.fields.school ? ', ' + esc(school(c.fields.school).name) : '') + ':</strong> ' + esc(c.fields.text) + ' <span class="small muted">· aprobado</span></li>').join('') +
+            mine.map((c) => '<li class="pending"><strong>Tu comentario:</strong> ' + esc(c.text) + ' <span class="small">· ' + esc(c.status || 'pendiente de moderación') + ', visible para vos hasta que se apruebe</span></li>').join('') + '</ul>' +
           '<form class="commentform" data-comment="' + p.id + '"><label for="cm-' + p.id + '" class="sr">Comentar</label><input type="text" id="cm-' + p.id + '" maxlength="280" placeholder="Escribí un comentario (se envía a moderación)"><button type="submit" class="btn secondary sm">Comentar</button></form>' +
           '<div class="convert"><span class="small">Convertir esta conversación en:</span> <button type="button" class="chip" data-conv="diario" data-post="' + p.id + '">Nota del diario</button><button type="button" class="chip" data-conv="podcast" data-post="' + p.id + '">Episodio</button><button type="button" class="chip" data-conv="casos" data-post="' + p.id + '">Caso para el laboratorio</button></div>' +
           '</article>';
       };
       return '<section class="screen space">' + spaceHead('plaza', 'Espacio de encuentro entre escuelas para preguntar, proponer, votar encuestas y convocar actividades. Es la comunidad educativa: no confundir con «Ágora», la red social ficticia del caso.') +
         '<p class="note">🛡️ Sin perfiles personales públicos ni mensajes privados: las publicaciones se firman con curso y escuela. Todo comentario pasa por moderación docente. No compartas relatos personales de acoso; si necesitás ayuda, hablá con un adulto de confianza de tu escuela.</p>' +
-        demoNote('Las publicaciones y comentarios de este muro son demostrativos. Lo que escribas queda solo en este navegador.') +
+        demoNote('Las publicaciones con insignia violeta son demostrativas.' + (remoteOn() ? ' Lo que publiques o comentes llega a moderación docente y aparece cuando se aprueba.' : ' Lo que escribas queda solo en este navegador.')) +
         filterBar('plaza', [{ key: 'type', label: 'Categoría', options: U.plazaTypes }, { key: 'school', label: 'Escuela', options: schoolOpts() }, { key: 'topic', label: 'Tema', options: U.topics }]) +
-        countLine(list.length, U.plaza.length) + '<div class="wall">' + (list.length ? list.map(post).join('') : '<p class="empty">No hay publicaciones con esos filtros.</p>') + '</div>' +
+        commStatus() + countLine(list.length, everyPost.length) + '<div class="wall">' + (list.length ? list.map(post).join('') : '<p class="empty">No hay publicaciones con esos filtros.</p>') + '</div>' +
         formBlock('plaza', plazaForm) + otherSpaces('plaza') + '</section>';
     },
     bind(root, st, rerender) {
       bindFilters(root, 'plaza', rerender); bindForm(root, 'plaza', plazaForm, rerender); focusFormIfAsked(root, 'plaza');
-      root.querySelectorAll('[data-vote]').forEach((b) => b.addEventListener('click', () => { const v = votes.get(); v[b.dataset.vote] = Number(b.dataset.i); votes.set(v); rerender(); toast('Voto registrado en este navegador.'); }));
-      root.querySelectorAll('[data-comment]').forEach((fm) => fm.addEventListener('submit', (e) => {
+      root.querySelectorAll('[data-vote]').forEach((b) => b.addEventListener('click', async () => {
+        const v = votes.get(); const i = Number(b.dataset.i); v[b.dataset.vote] = { i, t: Date.now() }; votes.set(v); rerender();
+        if (!remoteOn()) { toast('Voto registrado en este navegador.'); return; }
+        try { await R().vote(b.dataset.vote, i); toast('Voto registrado.', 'ok'); } catch (e) { toast('No se pudo registrar el voto en la planilla. Quedó guardado aquí.', 'warn'); }
+      }));
+      root.querySelectorAll('[data-comment]').forEach((fm) => fm.addEventListener('submit', async (e) => {
         e.preventDefault(); const inp = fm.querySelector('input'); const t = inp.value.trim();
         if (t.length < 3) { toast('Escribí un comentario un poco más largo.', 'warn'); inp.focus(); return; }
-        contrib.add('plaza-comentarios', { postId: fm.dataset.comment, text: t, status: 'Pendiente de moderación' }); rerender(); toast('Comentario enviado a moderación (simulada).', 'ok');
+        const btn = fm.querySelector('button'); btn.disabled = true;
+        const st = await deliver('plaza-comentarios', { postId: fm.dataset.comment, text: t }, 'Pendiente de moderación');
+        contrib.add('plaza-comentarios', Object.assign({ postId: fm.dataset.comment, text: t }, st)); rerender();
+        toast(!remoteOn() ? 'Comentario enviado a moderación (simulada).' : st.failed ? 'No se pudo enviar el comentario. Quedó guardado aquí.' : 'Comentario enviado a moderación docente.', st.failed ? 'warn' : 'ok');
       }));
       root.querySelectorAll('[data-conv]').forEach((b) => b.addEventListener('click', () => {
-        const p = U.plaza.find((x) => x.id === b.dataset.post);
+        const p = U.plaza.concat(communityPostsCache).find((x) => x.id === b.dataset.post);
         const k = b.dataset.conv;
         if (k === 'diario') handoff('diario', { section: 'experiencia', topic: p.topic, school: p.school, title: 'Desde La Plaza: ' + p.text.slice(0, 70), lead: 'Una conversación de La Plaza: «' + p.text + '»' });
         if (k === 'podcast') handoff('podcast', { kind: 'experiencia', school: p.school, title: 'Conversación de La Plaza', desc: 'Episodio que retoma la pregunta: «' + p.text + '»' });
@@ -399,6 +479,8 @@
         demoNote('Las tres entrevistas son de demostración: personajes inventados que muestran el formato. Cuando haya entrevistas reales, requerirán autorización de uso de voz e imagen.') +
         filterBar('entrevistas', [{ key: 'level', label: 'Nivel', options: [['municipal', 'Municipal'], ['provincial', 'Provincial'], ['nacional', 'Nacional']] }, { key: 'school', label: 'Escuela', options: schoolOpts() }, { key: 'year', label: 'Año', options: U.years }, { key: 'topics', label: 'Tema', options: allTopics }]) +
         countLine(list.length, U.interviews.length) + (list.length ? list.map(card).join('') : '<p class="empty">No hay entrevistas con esos filtros.</p>') +
+        communityBlock('entrevistas', 'Preguntas del buzón aprobadas', (x) => '<article class="artcard"><p class="ep-meta"><span class="ptag lvl-' + esc(x.fields.level) + '">' + esc((U.levels[x.fields.level] || {}).label || '') + '</span> ' + commBadge + '</p><h3>«' + esc(x.fields.question) + '»</h3>' +
+          (x.fields.to ? '<p class="small"><strong>Para:</strong> ' + esc(x.fields.to) + '</p>' : '') + (x.fields.origin ? '<p class="small"><strong>Surge de:</strong> ' + esc(x.fields.origin) + '</p>' : '') + '</article>') +
         formBlock('entrevistas', entrevistasForm) + otherSpaces('entrevistas') + '</section>';
     },
     bind(root, st, rerender, param) {
@@ -431,14 +513,15 @@
   const casos = {
     render() {
       const f = fstate('casos');
-      const list = U.cases.filter((c) => match(c, f, {}));
+      const every = U.cases.concat(comm('casos').map((x) => Object.assign({}, x.fields, { id: 'c-' + x.id, community: true, status: 'Publicado por la comunidad', year: yearOf(x) })));
+      const list = every.filter((c) => match(c, f, {}));
       const row = (k, v) => '<div><dt>' + k + '</dt><dd>' + esc(v) + '</dd></div>';
       return '<section class="screen space">' + spaceHead('casos', 'El conflicto sobre violencia digital es el primer caso. Acá se crean otros a partir de problemas del entorno: inteligencia artificial, transporte, ambiente, acceso a la cultura…') +
         '<ol class="pipeline" aria-label="Recorrido de un caso">' + U.caseStatus.map((s) => '<li>' + esc(s) + '</li>').join('') + '</ol>' +
         demoNote('Los casos «Transporte estudiantil» e «Inteligencia artificial» son ejemplos de propuestas de escuelas inventadas.') +
         filterBar('casos', [{ key: 'topic', label: 'Tema', options: U.topics }, { key: 'status', label: 'Estado', options: U.caseStatus }, { key: 'school', label: 'Escuela', options: schoolOpts() }]) +
-        countLine(list.length, U.cases.length) + '<div class="casegrid">' + list.map((c) =>
-          '<article class="casecard"><p class="ep-meta"><span class="status-chip st-' + U.caseStatus.indexOf(c.status) + '">' + esc(c.status) + '</span> ' + badgeOf(c.id === 'k-digital' ? 'fic' : 'demo') + '</p>' +
+        commStatus() + countLine(list.length, every.length) + '<div class="casegrid">' + list.map((c) =>
+          '<article class="casecard"><p class="ep-meta"><span class="status-chip st-' + U.caseStatus.indexOf(c.status) + '">' + esc(c.status) + '</span> ' + (c.community ? commBadge : badgeOf(c.id === 'k-digital' ? 'fic' : 'demo')) + '</p>' +
           '<h3>' + esc(c.title) + '</h3><p class="small muted">' + esc(school(c.school).name) + ' · ' + c.year + ' · ' + esc(c.topic) + '</p>' +
           '<details><summary>Ver ficha del caso</summary><dl class="casedl">' + row('Problema', c.problem) + row('Contexto', c.context) + row('Personajes', c.characters) + row('Conflicto', c.conflict) + row('Fuentes', c.sources) + row('Propuesta', c.proposal) + row('Desenlaces', c.outcomes) + '</dl></details>' +
           (c.link ? '<a class="btn secondary sm" href="' + c.link + '">Jugar este caso →</a>' : '<p class="small">Todavía no se puede jugar: requiere revisión y adaptación técnica.</p>') + '</article>').join('') + '</div>' +
@@ -472,13 +555,14 @@
     render() {
       const f = fstate('profes');
       const materias = Array.from(new Set(U.experiences.map((x) => x.materia)));
-      const list = U.experiences.filter((x) => match(x, f, {}));
+      const every = U.experiences.concat(comm('profes').map((x) => ({ id: 'c-' + x.id, community: true, title: x.fields.title, materia: x.fields.materia || x.fields.kind, text: x.fields.text, school: x.fields.school, curso: x.fields.kind || '', year: yearOf(x) })));
+      const list = every.filter((x) => match(x, f, {}));
       return '<section class="screen space">' + spaceHead('profes', 'Espacio de producción y colaboración docente: experiencias de aula, dificultades, consignas que funcionaron y adaptaciones por materia o territorio.') +
         demoNote('Las experiencias de aula son ejemplos. Las fichas y los recursos descargables sí son utilizables.') +
         '<h2 class="sectitle">Recursos descargables</h2><ul class="resgrid">' + RESOURCES.map((r) => '<li class="rescard"><h3>' + esc(r.title) + '</h3><p class="small">' + esc(r.desc) + '</p><button type="button" class="btn secondary sm" data-res="' + r.id + '">Descargar (.html imprimible)</button></li>').join('') + '</ul>' +
         '<h2 class="sectitle">Fichas de actividades</h2><div class="actgrid">' + U.activities.map((a) => '<article class="actcard"><p class="ep-meta"><span class="ptag">' + esc(a.curso) + ' año</span> <span class="small muted">' + esc(a.materia) + ' · ' + esc(a.duracion) + '</span></p><h3>' + esc(a.title) + '</h3><p class="small"><strong>Objetivo:</strong> ' + esc(a.objetivo) + '</p><ol class="small">' + a.pasos.map((p) => '<li>' + esc(p) + '</li>').join('') + '</ol><p class="small"><strong>Materiales:</strong> ' + esc(a.materiales) + '</p><button type="button" class="btn ghost sm" data-act="' + a.id + '">Descargar ficha</button></article>').join('') + '</div>' +
         '<h2 class="sectitle">Repositorio de experiencias</h2>' + filterBar('profes', [{ key: 'materia', label: 'Materia', options: materias }, { key: 'school', label: 'Escuela', options: schoolOpts() }, { key: 'year', label: 'Año', options: U.years }]) +
-        countLine(list.length, U.experiences.length) + '<div class="artgrid">' + list.map((x) => '<article class="artcard"><p class="ep-meta"><span class="ptag">' + esc(x.materia) + '</span> ' + badgeOf('demo') + '</p><h3>' + esc(x.title) + '</h3><p>' + esc(x.text) + '</p><p class="small muted">' + esc(x.curso) + ' · ' + esc(school(x.school).name) + ' · ' + x.year + '</p></article>').join('') + '</div>' +
+        commStatus() + countLine(list.length, every.length) + '<div class="artgrid">' + list.map((x) => '<article class="artcard"><p class="ep-meta"><span class="ptag">' + esc(x.materia) + '</span> ' + (x.community ? commBadge : badgeOf('demo')) + '</p><h3>' + esc(x.title) + '</h3><p>' + esc(x.text) + '</p><p class="small muted">' + esc(x.curso) + ' · ' + esc(school(x.school).name) + ' · ' + x.year + '</p></article>').join('') + '</div>' +
         formBlock('profes', profesForm) + otherSpaces('profes') + '</section>';
     },
     bind(root, st, rerender) {
@@ -566,6 +650,7 @@
         filterBar('escuelas', [{ key: 'city', label: 'Ciudad', options: U.cities }, { key: 'year', label: 'Año en que participó', options: U.years }, { key: 'gestion', label: 'Gestión', options: ['Estatal', 'Privada'] }]) +
         countLine(list.length, U.schools.length) + '<ul class="schoolgrid">' + list.map((s) => '<li class="schoolcard"><span class="sc-icon" aria-hidden="true">' + ICONS.escuela + '</span><h3><a href="#/escuelas/' + s.id + '">' + esc(s.name) + '</a></h3><p class="small muted">' + esc(s.city) + ' · ' + esc(s.gestion) + ' · desde ' + s.since + '</p><p class="small">' + esc(s.desc) + '</p><p class="small"><strong>' + productionsOf(s.id).length + '</strong> producciones · ' + s.cursos.length + ' cursos</p></li>').join('') + '</ul>' +
         '<section class="presencial"><h2 class="sectitle">Del entorno digital al encuentro presencial</h2><p>Visitas a concejos deliberantes, sesiones simuladas entre escuelas y una jornada anual de presentación de proyectos. Algunas propuestas pueden llevarse a instituciones reales por los canales de participación que correspondan, <strong>sin confundirlas con iniciativas formalmente ingresadas</strong>.</p></section>' +
+        communityBlock('escuelas', 'Escuelas que se sumaron', (x) => '<article class="artcard"><p class="ep-meta">' + commBadge + '</p><h3>' + esc(x.fields.name) + '</h3><p class="small muted">' + esc(x.fields.city) + ' · ' + esc(x.fields.gestion) + '</p>' + (x.fields.cursos ? '<p class="small"><strong>Cursos:</strong> ' + esc(x.fields.cursos) + '</p>' : '') + '</article>') +
         formBlock('escuelas', escuelasForm) + otherSpaces('escuelas') + '</section>';
     },
     bind(root, st, rerender, param) {

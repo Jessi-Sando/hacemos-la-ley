@@ -454,12 +454,20 @@
   /* 8 · LABORATORIO DE IDEAS                                           */
   /* ================================================================ */
   const CATS = ['Nuevo personaje', 'Nuevo conflicto público', 'Testimonio', 'Misión', 'Mejora de la experiencia', 'Corrección de información'];
+  function approvedIdeas() {
+    const R = HLL.remote;
+    if (!R || !R.enabled || !R.loaded || R.error) return '';
+    const list = R.approved('ideas');
+    return '<section class="community"><h2 class="sub">Ideas aprobadas de la comunidad (' + list.length + ')</h2>' + (list.length ? '<ul class="lablist">' + list.map((x) => '<li class="labcard"><span class="ptag">' + esc(x.fields.cat) + '</span> <span class="badge comm">Comunidad · aprobado</span><h3>' + esc(x.fields.title) + '</h3>' + nl2p(x.fields.desc) + '<p class="small"><strong>Aporte:</strong> ' + esc(x.fields.why) + '</p></li>').join('') + '</ul>' : '<p class="empty">Todavía no hay ideas aprobadas.</p>') + '</section>';
+  }
   const laboratorio = {
     render() {
       const list = HLL.store.loadLab();
       return '<section class="screen">' + head(8, 'Laboratorio de ideas', 'Ampliá el universo de <em>Hacemos la ley</em>: proponé personajes, conflictos, testimonios, misiones o mejoras. Las propuestas se guardan solo en este navegador.', 'Expansión') +
         '<p class="note">💡 ¿Querés crear un caso completo para futuras partidas? Usá el <a href="#/casos">Laboratorio de futuras leyes</a>.</p>' +
-        '<p class="note">🔒 Tus aportes <strong>no se publican</strong> ni se comparten con otras personas. Podés descargarlos y entregarlos a tu docente, que los revisará antes de incorporarlos a futuras versiones. No incluyas datos personales reales.</p>' +
+        (HLL.remote && HLL.remote.enabled
+          ? '<p class="note">🔒 Tus propuestas llegan a una planilla del equipo docente y <strong>se publican solo si un docente las aprueba</strong>. También quedan guardadas en este navegador. No incluyas datos personales reales.</p>'
+          : '<p class="note">🔒 Tus aportes <strong>no se publican</strong> ni se comparten con otras personas. Podés descargarlos y entregarlos a tu docente, que los revisará antes de incorporarlos a futuras versiones. No incluyas datos personales reales.</p>') +
         '<div class="split"><form class="task" id="labform" novalidate aria-labelledby="t8"><h2 id="t8">Nueva propuesta</h2>' +
           '<div class="field"><label for="l-cat">Categoría</label><select id="l-cat">' + CATS.map((c) => '<option>' + c + '</option>').join('') + '</select></div>' +
           '<div class="field"><label for="l-title">Título</label><input id="l-title" type="text" maxlength="80" data-min="5"><p class="counter" data-for="l-title"></p></div>' +
@@ -475,7 +483,7 @@
           (list.length ? '<ul class="lablist">' + list.map((x, i) => '<li class="labcard"><span class="ptag">' + esc(x.cat) + '</span><h3>' + esc(x.title) + '</h3>' + nl2p(x.desc) + '<p class="small"><strong>Aporte:</strong> ' + esc(x.why) + '</p>' + (x.task ? '<p class="small"><strong>Tarea:</strong> ' + esc(x.task) + '</p>' : '') + '<p class="small muted">' + esc(x.author || 'Sin firma') + ' · ' + new Date(x.date).toLocaleDateString('es-AR') + '</p><button type="button" class="linkbtn" data-ldel="' + i + '">Eliminar</button></li>').join('') + '</ul>' +
             '<div class="row wrap"><button type="button" class="btn secondary" id="lab-dl">Descargar propuestas (.txt)</button><button type="button" class="btn ghost" id="lab-json">Descargar (.json)</button></div>'
             : '<p class="empty">Todavía no guardaste propuestas.</p>') +
-        '</div></div></section>';
+        '</div></div>' + approvedIdeas() + '</section>';
     },
     bind(root, st, rerender) {
       counters(root);
@@ -496,7 +504,12 @@
         if (errs.length) { const b = f('lab-errors'); b.innerHTML = '<ul>' + errs.map((m) => '<li>' + esc(m) + '</li>').join('') + '</ul>'; b.focus(); return; }
         const list = HLL.store.loadLab(); list.push(x);
         if (!HLL.store.saveLab(list)) { toast('No se pudo guardar: el navegador bloquea el almacenamiento local.', 'warn'); return; }
-        rerender(); toast('Propuesta guardada en este navegador.', 'ok');
+        rerender();
+        if (HLL.remote && HLL.remote.enabled) {
+          HLL.remote.send('ideas', { cat: x.cat, title: x.title, desc: x.desc, why: x.why, task: x.task, author: x.author })
+            .then(() => toast('Propuesta enviada al equipo docente. También quedó guardada aquí.', 'ok'))
+            .catch(() => toast('Guardada aquí, pero no se pudo enviar al equipo docente.', 'warn'));
+        } else toast('Propuesta guardada en este navegador.', 'ok');
       });
       root.querySelectorAll('[data-ldel]').forEach((b) => b.addEventListener('click', () => {
         HLL.ui.confirmBox('¿Eliminar la propuesta?', 'Se borrará de este navegador.', 'Eliminar', () => { const l = HLL.store.loadLab(); l.splice(Number(b.dataset.ldel), 1); HLL.store.saveLab(l); rerender(); });

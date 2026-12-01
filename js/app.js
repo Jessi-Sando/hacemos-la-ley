@@ -117,7 +117,7 @@
       '<tr><td>Sitio estático, navegación independiente entre espacios, adaptado a celulares.</td><td>Comunidad en línea con almacenamiento centralizado y administración.</td></tr>' +
       '<tr><td>Contenidos demostrativos identificados; audio y video de demostración con voz sintética.</td><td>Publicación de producciones reales, con permisos de voz e imagen y revisión.</td></tr>' +
       '<tr><td>Archivo histórico simulado con filtros de ejemplo.</td><td>Archivo permanente por escuela, curso, año y ciudad.</td></tr>' +
-      '<tr><td>Formularios que guardan en este navegador y exportan (.txt / .json). Votos, comentarios y estados de revisión simulados.</td><td>Recepción, moderación, edición y publicación efectiva de aportes.</td></tr>' +
+      (HLL.remote && HLL.remote.enabled ? '<tr><td><strong>Conectado a una planilla de Google:</strong> formularios, comentarios y votos se envían al equipo docente; se publica solo lo aprobado. Además queda una copia en el navegador.</td>' : '<tr><td>Formularios que guardan en este navegador y exportan (.txt / .json). Votos, comentarios y estados de revisión simulados.</td>') + '<td>Recepción, moderación, edición y publicación efectiva de aportes.</td></tr>' +
       '<tr><td>Ejemplos de participación interescolar.</td><td>Registro institucional, usuarios autorizados y moderación docente.</td></tr></tbody></table>' +
       '<h3>Reglas de la simulación</h3><ul><li>El caso, los personajes, las publicaciones, los votos y el proyecto son <strong>ficticios</strong>. Las fuentes marcadas como «Fuente real» resumen normas vigentes: verificá siempre el texto oficial.</li>' +
       '<li>Tu avance se guarda en este navegador (no en un servidor). Podés reiniciar cuando quieras.</li>' +
@@ -180,6 +180,18 @@
   window.addEventListener('hashchange', route);
 
   HLL.app = { unlock, route };
+
+  /* Aportes aprobados: se cargan al abrir el sitio y se redibuja la pantalla
+     (salvo que la persona esté escribiendo en un formulario). */
+  if (HLL.remote && HLL.remote.enabled) {
+    HLL.remote.onLoad(() => {
+      const a = document.activeElement;
+      if (a && a.closest && a.closest('form') && a.matches('input, textarea, select')) return;
+      const id = currentId();
+      if (HLL.screens[id] && allowed(id)) draw(id, false);
+    });
+    HLL.remote.load();
+  }
 
   HLL.store.load();
   if (!HLL.store.ok) toast('Este navegador no permite guardar el avance: si cerrás la página, se perderá.', 'warn');

@@ -207,3 +207,10 @@ input[type="search"] { font: inherit; font-size: 1rem; width: 100%; padding: .45
 }
 
 .comments:empty { display: none; }
+
+/* ---------------- Conexión con la planilla ---------------- */
+.badge.comm { background: #d9efe3; color: #155e3a; border: 1px solid #8cc6a6; }
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.status-chip.sent { background: #d9efe3; color: var(--ok); }
+.status-chip.fail { background: #fdeee6; color: var(--warn); }
+.community { margin-top: 1.5rem; }
