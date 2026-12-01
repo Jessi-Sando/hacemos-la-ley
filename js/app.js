@@ -14,8 +14,11 @@
     renderProgress(currentId());
   }
 
+  const isSpace = (id) => HLL.universe && HLL.universe.spaceOf && (id === 'inicio' || HLL.U.spaces.some((x) => x.route === id && idx(id) < 0));
+
   function allowed(id) {
     const s = st(); const i = idx(id);
+    if (isSpace(id)) return true;
     if (i < 0) return false;
     if (id === 'bienvenida' || id === 'laboratorio') return true;
     if (i > 2 && !s.role) return false;
@@ -25,7 +28,21 @@
 
   function currentId() {
     const m = location.hash.match(/^#\/([a-z]+)/);
-    return m ? m[1] : 'bienvenida';
+    return m ? m[1] : 'inicio';
+  }
+  function currentParam() {
+    const m = location.hash.match(/^#\/[a-z]+\/([a-z0-9-]+)/);
+    return m ? m[1] : null;
+  }
+
+  /* Barra de ubicación: portada › espacio */
+  function renderSpacebar(cur) {
+    const bar = document.getElementById('spacebar');
+    const inCongreso = idx(cur) >= 0;
+    if (cur === 'inicio') { bar.hidden = true; return; }
+    const sp = inCongreso ? HLL.universe.spaceOf('congreso') : HLL.U.spaces.find((x) => x.route === cur);
+    bar.hidden = false;
+    bar.innerHTML = '<a href="#/inicio">← Portada</a><span aria-hidden="true">›</span><span class="here">' + esc(sp ? sp.name : '') + '</span>';
   }
 
   function renderProgress(cur) {
@@ -39,11 +56,12 @@
         (ok ? '<a href="#/' + step.id + '"' + (step.id === cur ? ' aria-current="page"' : '') + '>' + inner + '</a>'
             : '<span aria-disabled="true" title="Se habilita al completar la pantalla anterior">' + inner + '<span class="sr"> (bloqueada)</span></span>') + '</li>';
     }).join('') + '</ol>';
-    nav.hidden = cur === 'bienvenida';
+    nav.hidden = idx(cur) < 1;
+    renderSpacebar(cur);
 
     const chip = document.getElementById('rolechip');
     const R = s.role ? D.roles[s.role] : null;
-    if (R && cur !== 'bienvenida') {
+    if (R && idx(cur) > 0) {
       chip.hidden = false;
       chip.style.setProperty('--rc', R.color);
       chip.innerHTML = '<span class="rc-icon">' + HLL.ui.ICONS[R.icon] + '</span><span>Tu rol: <strong>' + esc(R.name) + '</strong> · Misión: ' + esc(R.mission) + '</span>';
@@ -53,7 +71,7 @@
 
   function route() {
     let id = currentId();
-    if (!HLL.screens[id]) id = 'bienvenida';
+    if (!HLL.screens[id]) id = 'inicio';
     if (!allowed(id)) {
       const s = st();
       const target = (idx(id) > 2 && !s.role) ? 'rol' : D.steps[Math.min(s.maxStep, idx(id))].id;
@@ -70,27 +88,37 @@
   function draw(id, focus) {
     const main = document.getElementById('main');
     const scr = HLL.screens[id];
+    const param = currentParam();
     const y = window.scrollY;
-    main.innerHTML = scr.render(st());
+    if (focus) window.scrollTo(0, 0);
+    main.innerHTML = scr.render(st(), param);
     const rerender = () => draw(id, false);
-    scr.bind(main, st(), rerender);
     renderProgress(id);
     if (focus) {
-      window.scrollTo(0, 0);
       const h = main.querySelector('h1');
       if (h) h.focus({ preventScroll: true });
-      document.title = (D.steps[idx(id)].label) + ' · Hacemos la ley';
-    } else window.scrollTo(0, y);
+      const sp = HLL.U.spaces.find((x) => x.route === id);
+      document.title = (idx(id) >= 0 ? D.steps[idx(id)].label : id === 'inicio' ? 'Inicio' : sp.name) + ' · Hacemos la ley';
+    }
+    scr.bind(main, st(), rerender, param);
+    if (!focus) window.scrollTo(0, y);
   }
 
   /* ---------------- Menús informativos ---------------- */
   function como() {
     modal('Cómo funciona', '<p><strong>Hacemos la ley</strong> no es una web para memorizar cómo se sancionan las leyes: es una experiencia para comprender el proceso democrático participando en una simulación de sus conflictos, actores, procedimientos y decisiones.</p>' +
       '<ol class="howto"><li><strong>Elegís un rol</strong> (diputado/a, senador/a, organización social, periodista o asesor/a). Cada uno ve información distinta y tiene su propia misión.</li>' +
-      '<li><strong>Explorás distintos medios</strong>: la red social ficticia Ágora, el dossier de investigación, el podcast <em>Voces del debate</em> (por ahora, en transcripciones) y el expediente digital.</li>' +
+      '<li><strong>Explorás distintos medios</strong>: la red social ficticia Ágora, el dossier de investigación, el podcast <em>Voces que hacen la ley</em> (con transcripciones) y el expediente digital.</li>' +
       '<li><strong>Producís</strong>: un mapa de problemas, una ficha de investigación y el producto de tu rol.</li>' +
       '<li><strong>Seguís el proyecto por el Congreso</strong>: comisión, dictamen, cámara de origen, cámara revisora y Poder Ejecutivo. Tus decisiones cambian el escenario.</li>' +
       '<li><strong>Reflexionás</strong> con tu expediente final y proponés ideas en el Laboratorio.</li></ol>' +
+      '<h3>El universo</h3><p>Además del Congreso Virtual hay ocho espacios que se recorren en cualquier orden: el podcast, el diario «La letra chica», La Plaza, las entrevistas, el Laboratorio de futuras leyes, la Sala de profesores, El legado y Nuestras escuelas.</p>' +
+      '<h3>Qué funciona en esta maqueta y qué queda para una segunda etapa</h3><table class="mini"><thead><tr><th>En la maqueta (local o simulado)</th><th>Implementación futura</th></tr></thead><tbody>' +
+      '<tr><td>Sitio estático, navegación independiente entre espacios, adaptado a celulares.</td><td>Comunidad en línea con almacenamiento centralizado y administración.</td></tr>' +
+      '<tr><td>Contenidos demostrativos identificados; audio y video de demostración con voz sintética.</td><td>Publicación de producciones reales, con permisos de voz e imagen y revisión.</td></tr>' +
+      '<tr><td>Archivo histórico simulado con filtros de ejemplo.</td><td>Archivo permanente por escuela, curso, año y ciudad.</td></tr>' +
+      '<tr><td>Formularios que guardan en este navegador y exportan (.txt / .json). Votos, comentarios y estados de revisión simulados.</td><td>Recepción, moderación, edición y publicación efectiva de aportes.</td></tr>' +
+      '<tr><td>Ejemplos de participación interescolar.</td><td>Registro institucional, usuarios autorizados y moderación docente.</td></tr></tbody></table>' +
       '<h3>Reglas de la simulación</h3><ul><li>El caso, los personajes, las publicaciones, los votos y el proyecto son <strong>ficticios</strong>. Las fuentes marcadas como «Fuente real» resumen normas vigentes: verificá siempre el texto oficial.</li>' +
       '<li>Tu avance se guarda en este navegador (no en un servidor). Podés reiniciar cuando quieras.</li>' +
       '<li>No hay otros usuarios conectados: los demás actores son personajes programados. La deliberación entre compañeros sucede en el aula.</li></ul>' +

@@ -218,11 +218,11 @@ HLL.DATA = {
       body: '«Me enteré tarde de lo que le pasaba a mi hijo. Nadie de la escuela nos avisó y yo no sabía cómo preguntarle. Las familias también necesitamos orientación».',
       roles: ['organizacion', 'diputado', 'periodista'] },
 
-    /* ---- Podcast «Voces del debate» (ficticio) ----
+    /* ---- Podcast «Voces que hacen la ley» (ficticio) ----
      Para sumar un audio: guardá el archivo en assets/audio/ y reemplazá
      audio: null por su ruta, por ejemplo audio: 'assets/audio/ep1.mp3'.
      Con audio: null solo se muestra la transcripción (no hay reproductor falso). */
-    { id: 'pod1', type: 'podcast', real: false, title: 'Voces del debate · Ep. 1 «Lo que pasa en el grupo»',
+    { id: 'pod1', type: 'podcast', real: false, title: 'Voces que hacen la ley · «Lo que pasa en el grupo»',
       origin: 'Podcast ficticio — transcripción', audio: null,
       transcript: [
         ['Conductora', 'Hoy hablamos con estudiantes. ¿Dónde empieza el acoso digital?'],
@@ -232,7 +232,7 @@ HLL.DATA = {
         ['Valentina (17)', 'Que haya alguien formado en cada escuela y que nos pregunten a nosotros cómo hacerlo.']
       ],
       roles: ['organizacion', 'periodista', 'diputado'] },
-    { id: 'pod2', type: 'podcast', real: false, title: 'Voces del debate · Ep. 2 «La escuela no estaba preparada»',
+    { id: 'pod2', type: 'podcast', real: false, title: 'Voces que hacen la ley · «La escuela no estaba preparada»',
       origin: 'Podcast ficticio — transcripción', audio: null,
       transcript: [
         ['Conductora', 'Una orientadora escolar y una directora nos cuentan qué pasa del otro lado.'],
@@ -241,7 +241,7 @@ HLL.DATA = {
         ['Orientadora', 'Lo que no puede pasar es que la respuesta sea controlar celulares. Eso rompe la confianza.']
       ],
       roles: ['asesor', 'organizacion', 'diputado'] },
-    { id: 'pod3', type: 'podcast', real: false, title: 'Voces del debate · Ep. 3 «¿Una ley para todo el país?»',
+    { id: 'pod3', type: 'podcast', real: false, title: 'Voces que hacen la ley · «¿Una ley para todo el país?»',
       origin: 'Podcast ficticio — transcripción', audio: null,
       transcript: [
         ['Conductor', '¿Puede un programa nacional funcionar igual en una gran ciudad y en un paraje rural?'],

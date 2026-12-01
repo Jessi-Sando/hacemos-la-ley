@@ -175,7 +175,7 @@
   /* ================================================================ */
   /* 4 · INVESTIGAR PARA DECIDIR (dossier)                              */
   /* ================================================================ */
-  const TYPE_LABEL = { institucional: 'Documento institucional', antecedente: 'Antecedente normativo', especialista: 'Especialista', perspectiva: 'Perspectiva contrapuesta', testimonio: 'Testimonio', podcast: 'Podcast «Voces del debate»' };
+  const TYPE_LABEL = { institucional: 'Documento institucional', antecedente: 'Antecedente normativo', especialista: 'Especialista', perspectiva: 'Perspectiva contrapuesta', testimonio: 'Testimonio', podcast: 'Podcast «Voces que hacen la ley»' };
   function podcastHtml(s) {
     const lines = '<dl>' + s.transcript.map((l) => '<dt>' + esc(l[0]) + '</dt><dd>' + esc(l[1]) + '</dd>').join('') + '</dl>';
     if (s.audio) {
@@ -212,7 +212,7 @@
         '<p class="counter ' + (st.evidence.length === 3 ? 'ok' : '') + '">' + st.evidence.length + ' de 3 evidencias</p>' +
         nextBar('Guardar ficha y construir el proyecto', 'go-proyecto', 'demanda') + '</aside>';
 
-      return '<section class="screen">' + head(4, 'Investigar para decidir', 'Dossier con documentos institucionales reales (resumidos), antecedentes normativos, testimonios y opiniones ficticias, y el podcast <em>Voces del debate</em>. Contrastá: no todas las fuentes dicen lo mismo.', 'Dossier') +
+      return '<section class="screen">' + head(4, 'Investigar para decidir', 'Dossier con documentos institucionales reales (resumidos), antecedentes normativos, testimonios y opiniones ficticias, y el podcast <em>Voces que hacen la ley</em>. Contrastá: no todas las fuentes dicen lo mismo.', 'Dossier') +
         '<div class="split">' +
         '<div><div class="filters" role="group" aria-label="Filtrar documentos">' +
           types.concat(['mio']).map((t) => '<button type="button" class="chip' + (f === t ? ' on' : '') + '" data-filter="' + t + '" aria-pressed="' + (f === t) + '">' + (t === 'todos' ? 'Todos' : t === 'mio' ? 'Clave para mi rol' : TYPE_LABEL[t]) + '</button>').join('') +
@@ -458,6 +458,7 @@
     render() {
       const list = HLL.store.loadLab();
       return '<section class="screen">' + head(8, 'Laboratorio de ideas', 'Ampliá el universo de <em>Hacemos la ley</em>: proponé personajes, conflictos, testimonios, misiones o mejoras. Las propuestas se guardan solo en este navegador.', 'Expansión') +
+        '<p class="note">💡 ¿Querés crear un caso completo para futuras partidas? Usá el <a href="#/casos">Laboratorio de futuras leyes</a>.</p>' +
         '<p class="note">🔒 Tus aportes <strong>no se publican</strong> ni se comparten con otras personas. Podés descargarlos y entregarlos a tu docente, que los revisará antes de incorporarlos a futuras versiones. No incluyas datos personales reales.</p>' +
         '<div class="split"><form class="task" id="labform" novalidate aria-labelledby="t8"><h2 id="t8">Nueva propuesta</h2>' +
           '<div class="field"><label for="l-cat">Categoría</label><select id="l-cat">' + CATS.map((c) => '<option>' + c + '</option>').join('') + '</select></div>' +
