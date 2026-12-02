@@ -173,7 +173,7 @@
   /* ================================================================ */
   /* 4 · INVESTIGAR PARA DECIDIR (dossier)                              */
   /* ================================================================ */
-  const TYPE_LABEL = { institucional: 'Documento institucional', antecedente: 'Antecedente normativo', especialista: 'Especialista', perspectiva: 'Perspectiva contrapuesta', testimonio: 'Testimonio', podcast: 'Podcast «Voces que hacen la ley»' };
+  const TYPE_LABEL = { institucional: 'Documento institucional', antecedente: 'Antecedente normativo', especialista: 'Especialista', perspectiva: 'Perspectiva contrapuesta', testimonio: 'Testimonio', podcast: 'Radio escolar (transcripción)', debate: 'Podcast «Voces que hacen la ley»' };
   function podcastHtml(s) {
     const lines = '<dl>' + s.transcript.map((l) => '<dt>' + esc(l[0]) + '</dt><dd>' + esc(l[1]) + '</dd>').join('') + '</dl>';
     if (s.audio) {
@@ -186,7 +186,7 @@
     filter: 'todos',
     render(st) {
       const f = this.filter;
-      const types = ['todos', 'institucional', 'antecedente', 'testimonio', 'especialista', 'perspectiva', 'podcast'];
+      const types = ['todos', 'institucional', 'antecedente', 'testimonio', 'especialista', 'perspectiva', 'debate', 'podcast'];
       const picked = (id) => st.evidence.find((e) => e.id === id);
       const list = D.sources.filter((s) => f === 'todos' || s.type === f || (f === 'mio' && s.roles.includes(st.role)));
       const card = (s) => {
@@ -195,7 +195,7 @@
           '<header><span class="dtype">' + TYPE_LABEL[s.type] + '</span>' + badge(s.real) + roleHint(st, s.roles) + '</header>' +
           '<h3 id="' + s.id + '-t">' + esc(s.title) + '</h3><p class="origin">' + esc(s.origin) + '</p>' +
           (s.transcript ? podcastHtml(s) : '<p>' + esc(s.body) + '</p>') +
-          (s.link ? '<p class="small"><a href="' + s.link.href + '" target="_blank" rel="noopener">' + esc(s.link.label) + ' ↗</a> · verificá el texto vigente.</p>' : '') +
+          (s.link ? (s.link.href.charAt(0) === '#' ? '<p class="small"><a href="' + s.link.href + '">' + esc(s.link.label) + ' →</a> · tu avance queda guardado.</p>' : '<p class="small"><a href="' + s.link.href + '" target="_blank" rel="noopener">' + esc(s.link.label) + ' ↗</a> · verificá el texto vigente.</p>') : '') +
           '<button type="button" class="btn ' + (p ? 'ghost' : 'secondary') + ' sm" data-pick="' + s.id + '" aria-pressed="' + !!p + '">' + (p ? 'Quitar de mi ficha' : 'Usar como evidencia') + '</button>' +
           '</article>';
       };

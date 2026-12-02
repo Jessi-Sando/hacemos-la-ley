@@ -222,8 +222,14 @@ HLL.DATA = {
      Para sumar un audio: guardá el archivo en assets/audio/ y reemplazá
      audio: null por su ruta, por ejemplo audio: 'assets/audio/ep1.mp3'.
      Con audio: null solo se muestra la transcripción (no hay reproductor falso). */
-    { id: 'pod1', type: 'podcast', real: false, title: 'Voces que hacen la ley · «Lo que pasa en el grupo»',
-      origin: 'Podcast ficticio — transcripción', audio: null,
+    { id: 'deb1', type: 'debate', real: false, title: 'Voces que hacen la ley · ¿Quién responde por el acoso digital escolar?',
+      origin: 'Podcast del universo · voces generadas con IA', body: 'Dos voces debaten si el acoso digital que ocurre de noche le corresponde a la familia o a la escuela, a partir de lo que vivieron Mía, Valentina, Tomás y la profe Laura.',
+      link: { href: '#/podcast/ep-debate-responde', label: 'Escuchar el episodio (16 min)' }, roles: ['organizacion', 'periodista', 'diputado'] },
+    { id: 'deb2', type: 'debate', real: false, title: 'Voces que hacen la ley · ¿La escuela puede revisar tu celular?',
+      origin: 'Podcast del universo · voces generadas con IA', body: 'Debate sobre el límite entre prevenir y vigilar: protocolos, privacidad, personal formado y la desigualdad de recursos entre escuelas.',
+      link: { href: '#/podcast/ep-debate-celular', label: 'Escuchar el episodio (19 min)' }, roles: ['asesor', 'senador', 'organizacion'] },
+    { id: 'pod1', type: 'podcast', real: false, title: 'Radio del centro de estudiantes · «Lo que pasa en el grupo»',
+      origin: 'Programa de radio escolar ficticio — transcripción', audio: null,
       transcript: [
         ['Conductora', 'Hoy hablamos con estudiantes. ¿Dónde empieza el acoso digital?'],
         ['Valentina (17)', 'Muchas veces en el grupo del curso. Una captura, un sticker con tu cara, y de golpe se ríen todos.'],
@@ -232,8 +238,8 @@ HLL.DATA = {
         ['Valentina (17)', 'Que haya alguien formado en cada escuela y que nos pregunten a nosotros cómo hacerlo.']
       ],
       roles: ['organizacion', 'periodista', 'diputado'] },
-    { id: 'pod2', type: 'podcast', real: false, title: 'Voces que hacen la ley · «La escuela no estaba preparada»',
-      origin: 'Podcast ficticio — transcripción', audio: null,
+    { id: 'pod2', type: 'podcast', real: false, title: 'Radio del centro de estudiantes · «La escuela no estaba preparada»',
+      origin: 'Programa de radio escolar ficticio — transcripción', audio: null,
       transcript: [
         ['Conductora', 'Una orientadora escolar y una directora nos cuentan qué pasa del otro lado.'],
         ['Orientadora', 'Cuando llega un caso, lo primero es escuchar y no exponer a nadie. Pero cada escuela inventa su protocolo.'],
@@ -241,8 +247,8 @@ HLL.DATA = {
         ['Orientadora', 'Lo que no puede pasar es que la respuesta sea controlar celulares. Eso rompe la confianza.']
       ],
       roles: ['asesor', 'organizacion', 'diputado'] },
-    { id: 'pod3', type: 'podcast', real: false, title: 'Voces que hacen la ley · «¿Una ley para todo el país?»',
-      origin: 'Podcast ficticio — transcripción', audio: null,
+    { id: 'pod3', type: 'podcast', real: false, title: 'Radio del centro de estudiantes · «¿Una ley para todo el país?»',
+      origin: 'Programa de radio escolar ficticio — transcripción', audio: null,
       transcript: [
         ['Conductor', '¿Puede un programa nacional funcionar igual en una gran ciudad y en un paraje rural?'],
         ['Ministra provincial', 'Igual, no. Necesitamos acordar cómo se aplica en cada provincia, y eso se discute en el Consejo Federal de Educación.'],

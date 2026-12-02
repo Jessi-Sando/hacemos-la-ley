@@ -290,7 +290,7 @@
       U.podcast.forEach((season) => {
         const eps = season.episodes.map(episodeFull);
         const shown = eps.filter((e) => match(e, f, {}));
-        html += '<section class="season" aria-labelledby="s' + season.season + '"><header class="season-head"><h2 id="s' + season.season + '">' + esc(season.title) + '</h2><p class="small">' + season.year + ' · Coordina: ' + esc(season.coordCurso) + ', ' + esc(school(season.coord).name) + '</p></header>' +
+        html += '<section class="season" aria-labelledby="s' + season.season + '"><header class="season-head"><h2 id="s' + season.season + '">' + esc(season.title) + '</h2><p class="small">' + season.year + ' · ' + (season.coordCurso ? 'Coordina: ' + esc(season.coordCurso) + ', ' : 'Producción: ') + esc(school(season.coord).name) + '</p></header>' +
           countLine(shown.length, eps.length) + '<ol class="episodes">' + shown.map((ep) => {
             const open = param === ep.id;
             return '<li class="episode' + (open ? ' open' : '') + '" id="ep-' + ep.id + '"><div class="ep-num">' + ep.n + '</div><div class="ep-body">' +
