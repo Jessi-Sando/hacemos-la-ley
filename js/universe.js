@@ -10,7 +10,8 @@
   /* ------------------------------------------------------------------ */
   /* Utilidades                                                          */
   /* ------------------------------------------------------------------ */
-  const school = (id) => U.schools.find((s) => s.id === id) || { name: id, city: '' };
+  const school = (id) => U.schools.find((s) => s.id === id) || (id === 'equipo' ? { name: 'Equipo de Hacemos la ley', city: '' } : { name: id, city: '' });
+  const KIND = { ficcion: 'Ficción', experiencia: 'Experiencias', debate: 'Debate' };
   const spaceOf = (id) => U.spaces.find((s) => s.id === id);
   const fmtDate = (iso) => new Date(iso + (iso.length === 10 ? 'T12:00:00' : '')).toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric' });
   const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
@@ -41,8 +42,19 @@
   }
 
   /* Encabezado de espacio */
+  /* Banners ilustrados por espacio (el título va dentro de la imagen) */
+  const BANNERS = {
+    diario: { file: 'banner-diario', alt: 'Ilustración: dos estudiantes trabajan en una redacción escolar, una marca un diario impreso con lápiz rojo y la otra escribe en una computadora; por la ventana se ve el Congreso. A la derecha, el título «La letra chica».' },
+    plaza: { file: 'banner-plaza', alt: 'Ilustración: estudiantes conversan en una plaza bajo un jacarandá florecido; una de ellas pega una nota en una cartelera. A la derecha, el título «La Plaza».' },
+    podcast: { file: 'banner-podcast', alt: 'Ilustración: una estudiante y un estudiante graban un podcast con micrófonos y una consola, frente a un póster del Congreso. A la derecha, el título «Voces que hacen la ley».' }
+  };
   function spaceHead(id, lead) {
     const s = spaceOf(id);
+    const bn = BANNERS[id];
+    if (bn) {
+      return '<header class="space-head with-banner"><img class="banner-img space-banner" src="assets/images/' + bn.file + '.jpg" srcset="assets/images/' + bn.file + '-1000.jpg 1000w, assets/images/' + bn.file + '.jpg 2000w" sizes="(max-width: 1000px) 100vw, 1240px" width="2000" height="714" alt="' + esc(bn.alt) + '">' +
+        '<p class="kicker">Espacio · ' + esc(s.dim) + '</p><h1 tabindex="-1" class="sr">' + esc(s.name) + '</h1><p class="lead">' + (lead || esc(s.desc)) + '</p></header>';
+    }
     return '<header class="space-head"><span class="space-icon" aria-hidden="true">' + ICONS[s.icon] + '</span><div>' +
       '<p class="kicker">Espacio · ' + esc(s.dim) + '</p><h1 tabindex="-1">' + esc(s.name) + '</h1>' +
       '<p class="lead">' + (lead || esc(s.desc)) + '</p></div></header>';
@@ -220,12 +232,11 @@
         '<li><a class="spacecard" href="#/' + s.route + '"><span class="sc-num">0' + (i + 1) + '</span><span class="sc-icon" aria-hidden="true">' + ICONS[s.icon] + '</span>' +
         '<span class="sc-name">' + esc(s.name) + '</span><span class="sc-desc">' + esc(s.desc) + '</span><span class="sc-dim">' + esc(s.dim) + '</span></a></li>').join('');
       return '<section class="screen home">' +
-        '<div class="home-hero"><img class="hero-photo" src="assets/images/portada.jpg" width="915" height="740" alt="Ilustración: estudiantes secundarios frente al Congreso de la Nación con un cartel que dice «#No al acoso digital».">' +
-          '<div class="home-hero-text"><h1 tabindex="-1" class="mega"><span class="paper-label">HACEMOS<br>LA LEY</span></h1>' +
-          '<p class="slogan"><span>Una idea puede cambiar las reglas</span></p>' +
-          '<p class="home-intro">Un universo construido por estudiantes y docentes que crece con cada generación.</p></div></div>' +
+        '<div class="home-banner">' + '<img class="banner-img" src="assets/images/banner-portada.jpg" srcset="assets/images/banner-portada-1000.jpg 1000w, assets/images/banner-portada.jpg 2000w" sizes="(max-width: 1000px) 100vw, 1240px" width="2000" height="714" alt="Ilustración: un grupo de estudiantes secundarios conversa frente al Congreso de la Nación; una de ellas sostiene un cartel que dice «#NoAlAcosoDigital». A la derecha, el título «Hacemos la ley» y la frase «Una idea puede cambiar las reglas».">' +
+          '<h1 tabindex="-1" class="sr">Hacemos la ley · Una idea puede cambiar las reglas</h1>' +
+          '<p class="home-intro">Un universo construido por estudiantes y docentes que crece con cada generación.</p></div>' +
 
-        '<article class="featured" aria-labelledby="cv-t"><span class="sc-icon big" aria-hidden="true">' + ICONS[cv.icon] + '</span><div>' +
+        '<article class="featured" aria-labelledby="cv-t"><a class="featured-img" href="#/bienvenida" tabindex="-1" aria-hidden="true"><img src="assets/images/banner-congreso-1000.jpg" width="1000" height="357" alt=""></a><div>' +
           '<p class="kicker">Experiencia central</p><h2 id="cv-t">' + esc(cv.name) + '</h2><p>' + esc(cv.desc) + ' Ocho pantallas, cinco roles y un expediente que registra tus decisiones.</p>' +
           '<a class="btn cta" href="#/' + (cont ? D.steps[Math.min(st.maxStep, 7)].id : 'bienvenida') + '">' + (cont ? 'Continuar mi partida' : 'Elegí tu rol y viví la experiencia legislativa') + ' <span aria-hidden="true">→</span></a></div></article>' +
 
@@ -275,7 +286,7 @@
       const f = fstate('podcast');
       let html = spaceHead('podcast', 'Puerta de entrada sonora al universo. Cada temporada la coordina un 6.º año, con aportes de 4.º y 5.º, y queda disponible para las generaciones siguientes.') +
         demoNote('El universo de los episodios es ficticio; las escuelas y cursos que los firman son ejemplos. Los audios usan una voz sintética de demostración y siempre tienen su transcripción.') +
-        filterBar('podcast', [{ key: 'school', label: 'Escuela', options: schoolOpts() }, { key: 'year', label: 'Año', options: U.years }, { key: 'kind', label: 'Tipo', options: [['ficcion', 'Ficción'], ['experiencia', 'Experiencias']] }]);
+        filterBar('podcast', [{ key: 'school', label: 'Escuela', options: schoolOpts() }, { key: 'year', label: 'Año', options: U.years }, { key: 'kind', label: 'Tipo', options: [['ficcion', 'Ficción'], ['debate', 'Debate'], ['experiencia', 'Experiencias']] }]);
       U.podcast.forEach((season) => {
         const eps = season.episodes.map(episodeFull);
         const shown = eps.filter((e) => match(e, f, {}));
@@ -283,9 +294,9 @@
           countLine(shown.length, eps.length) + '<ol class="episodes">' + shown.map((ep) => {
             const open = param === ep.id;
             return '<li class="episode' + (open ? ' open' : '') + '" id="ep-' + ep.id + '"><div class="ep-num">' + ep.n + '</div><div class="ep-body">' +
-              '<p class="ep-meta"><span class="ptag">' + (ep.kind === 'ficcion' ? 'Ficción' : 'Experiencias') + '</span> ' + badgeOf(ep.kind === 'ficcion' ? 'fic' : 'demo') + ' ' + esc(school(ep.school).name) + ' · ' + esc(ep.curso) + ' · ' + ep.year + (ep.duration ? ' · ' + ep.duration + ' min' : '') + '</p>' +
+              '<p class="ep-meta"><span class="ptag">' + KIND[ep.kind] + '</span> ' + badgeOf(ep.kind === 'experiencia' ? 'demo' : 'fic') + ' ' + esc(school(ep.school).name) + ' · ' + esc(ep.curso) + ' · ' + ep.year + (ep.duration ? ' · ' + ep.duration + ' min' : '') + '</p>' +
               '<h3>' + esc(ep.title) + '</h3><p>' + esc(ep.desc) + '</p>' +
-              (ep.audio ? '<audio controls preload="none" src="' + esc(ep.audio) + '" aria-label="Escuchar: ' + esc(ep.title) + '"></audio><p class="small muted">Audio de demostración con voz sintética.</p>' : '<p class="audio-note">🎧 Audio en producción: por ahora, leé la transcripción.</p>') +
+              (ep.audio ? '<audio controls preload="none" src="' + esc(ep.audio) + '" aria-label="Escuchar: ' + esc(ep.title) + '"></audio><p class="small muted">' + (ep.ai ? 'Voces generadas con inteligencia artificial. Transcripción automática revisada: los fragmentos poco claros se marcan con […].' : 'Audio de demostración con voz sintética.') + '</p>' : '<p class="audio-note">🎧 Audio en producción: por ahora, leé la transcripción.</p>') +
               '<details' + (open || !ep.audio ? ' open' : '') + '><summary>Transcripción</summary><dl class="transcript">' + ep.transcript.map((l) => '<dt>' + esc(l[0]) + '</dt><dd>' + esc(l[1]) + '</dd>').join('') + '</dl></details>' +
               relatedLinks(ep.related) + '</div></li>';
           }).join('') + '</ol></section>';
@@ -466,17 +477,17 @@
         return '<article class="interview" id="iv-' + it.id + '"><div class="iv-media">' +
           (it.video ? '<video controls preload="none" poster="' + esc(it.poster || '') + '" src="' + esc(it.video) + '" aria-label="Video: entrevista con ' + esc(it.name) + '"><track kind="captions" src="' + esc(it.captions) + '" srclang="es" label="Español" default></video>'
             : '<div class="iv-pending"><span aria-hidden="true">' + ICONS.camara + '</span><p>Video pendiente de grabación.<br>La transcripción ya está disponible.</p></div>') +
-          '</div><div class="iv-body"><p class="ep-meta"><span class="ptag lvl-' + it.level + '">' + esc(lv.label) + '</span> ' + badgeOf('demo') + '</p>' +
-          '<h3>' + esc(it.name) + '</h3><dl class="artmeta"><div><dt>Cargo</dt><dd>' + esc(it.role) + '</dd></div><div><dt>Institución</dt><dd>' + esc(lv.body) + '</dd></div><div><dt>Fecha</dt><dd>' + fmtDate(it.date) + '</dd></div><div><dt>Entrevistan</dt><dd>' + esc(it.curso) + ', ' + esc(school(it.school).name) + '</dd></div></dl>' +
+          '</div><div class="iv-body"><p class="ep-meta"><span class="ptag lvl-' + it.level + '">' + esc(lv.label) + '</span> ' + badgeOf('fic') + '</p>' +
+          '<h3>' + esc(it.name) + '</h3><p class="small muted">' + esc(it.role) + '</p><dl class="artmeta"><div><dt>Cargo</dt><dd>' + esc(it.role) + '</dd></div><div><dt>Institución</dt><dd>' + esc(lv.body) + '</dd></div><div><dt>Fecha</dt><dd>' + fmtDate(it.date) + '</dd></div><div><dt>Entrevistan</dt><dd>' + esc(it.curso) + ', ' + esc(school(it.school).name) + '</dd></div></dl>' +
           '<p class="small"><strong>Temas:</strong> ' + it.topics.map(esc).join(' · ') + '</p><p class="small"><strong>Origen de las preguntas:</strong> ' + esc(it.origin) + '</p>' +
-          '<p class="note demo-note small">Entrevista de demostración: el personaje es ficticio' + (it.video ? ' y la voz es sintética' : '') + '. No es una entrevista a una persona real.</p>' +
+          '<p class="note small">' + badgeOf('fic') + ' Entrevista animada de ficción: personajes inventados y voces sintéticas. No es una entrevista a una persona real.</p>' +
           '<details' + (param === it.id ? ' open' : '') + '><summary>Transcripción</summary><dl class="transcript">' + it.transcript.map((l) => '<dt>' + esc(l[0]) + '</dt><dd>' + esc(l[1]) + '</dd>').join('') + '</dl></details></div></article>';
       };
       return '<section class="screen space">' + spaceHead('entrevistas', 'Videoteca de entrevistas que estudiantes hacen a actores institucionales. Las preguntas nacen de situaciones del Congreso Virtual y conectan la ficción con la práctica democrática real.') +
         '<section class="levels" aria-labelledby="lv-t"><h2 id="lv-t" class="sectitle">Tres niveles, tres instituciones</h2><ul class="lvgrid">' + Object.keys(U.levels).map((k) =>
           '<li class="lv lvl-' + k + '"><h3>' + esc(U.levels[k].label) + '</h3><p class="small"><strong>' + esc(U.levels[k].body) + '</strong></p><p class="small">' + esc(U.levels[k].text) + '</p></li>').join('') + '</ul>' +
           '<p class="small muted">Descripción institucional general ' + badgeOf('real') + '. La organización concreta varía según cada provincia y municipio.</p></section>' +
-        demoNote('Las tres entrevistas son de demostración: personajes inventados que muestran el formato. Cuando haya entrevistas reales, requerirán autorización de uso de voz e imagen.') +
+        demoNote('Las tres entrevistas son ficciones animadas del universo de Hacemos la ley, con personajes inventados y voces sintéticas. Las escuelas que las firman son ejemplos. Cuando haya entrevistas reales, requerirán autorización de uso de voz e imagen.') +
         filterBar('entrevistas', [{ key: 'level', label: 'Nivel', options: [['municipal', 'Municipal'], ['provincial', 'Provincial'], ['nacional', 'Nacional']] }, { key: 'school', label: 'Escuela', options: schoolOpts() }, { key: 'year', label: 'Año', options: U.years }, { key: 'topics', label: 'Tema', options: allTopics }]) +
         countLine(list.length, U.interviews.length) + (list.length ? list.map(card).join('') : '<p class="empty">No hay entrevistas con esos filtros.</p>') +
         communityBlock('entrevistas', 'Preguntas del buzón aprobadas', (x) => '<article class="artcard"><p class="ep-meta"><span class="ptag lvl-' + esc(x.fields.level) + '">' + esc((U.levels[x.fields.level] || {}).label || '') + '</span> ' + commBadge + '</p><h3>«' + esc(x.fields.question) + '»</h3>' +

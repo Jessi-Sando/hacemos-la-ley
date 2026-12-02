@@ -39,16 +39,14 @@
   /* ================================================================ */
   /* 1 · BIENVENIDA                                                    */
   /* ================================================================ */
-  const heroArt = '<img class="hero-photo" src="assets/images/portada.jpg" width="915" height="740" alt="Ilustración: un grupo de estudiantes secundarios mira hacia el Congreso de la Nación; una de ellas sostiene un cartel que dice «#No al acoso digital», rodeados de celulares, un megáfono y globos de diálogo.">';
 
   const bienvenida = {
     render(st) {
-      return '<section class="screen hero">' +
-        '<div class="hero-left">' + heroArt +
-        '</div>' +
-        '<div class="hero-right">' +
+      return '<section class="screen cv-hero">' +
+        '<div class="cv-banner">' + '<img class="banner-img" src="assets/images/banner-congreso.jpg" srcset="assets/images/banner-congreso-1000.jpg 1000w, assets/images/banner-congreso.jpg 2000w" sizes="(max-width: 1000px) 100vw, 1240px" width="2000" height="714" alt="Ilustración: estudiantes en un recinto legislativo; una joven habla frente al micrófono, un compañero toma notas y otra levanta la mano para pedir la palabra. A la derecha, el título «Congreso Virtual».">' + '</div>' +
+        '<div class="cv-intro">' +
           '<p class="kicker light">Pantalla 1 · Bienvenida</p>' +
-          '<h1 tabindex="-1" class="mega"><span class="paper-label">HACEMOS<br>LA LEY</span></h1>' +
+          '<h1 tabindex="-1" class="sr">Congreso Virtual · Hacemos la ley</h1>' +
           '<p class="slogan"><span>Una idea puede cambiar las reglas</span></p>' +
           '<div class="intro">' +
             '<p>Una situación que ocurre en muchas escuelas está empezando a generar preocupación. Jóvenes de distintos lugares del país comparten sus experiencias de <strong>violencia y acoso digital</strong>. Algunos piden respuestas, otros cuestionan las propuestas y muchos creen que llegó el momento de hacer algo.</p>' +
