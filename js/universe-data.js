@@ -151,9 +151,9 @@ HLL.U = {
         "Demandas ciudadanas",
         "Competencias"
       ],
-      "video": "assets/video/entrevista-concejala-animada.mp4",
-      "captions": "assets/video/entrevista-concejala-animada.vtt",
-      "poster": "assets/video/entrevista-concejala-animada.jpg",
+      "video": "assets/video/entrevista-concejala-animada.mp4?v=2",
+      "captions": "assets/video/entrevista-concejala-animada.vtt?v=2",
+      "poster": "assets/video/entrevista-concejala-animada.jpg?v=2",
       "origin": "Las preguntas surgieron de una partida del Congreso Virtual: ¿cómo entra una demanda ciudadana? ¿quién puede decidir sobre las escuelas?",
       "transcript": [
         [
@@ -240,9 +240,9 @@ HLL.U = {
         "Educación",
         "Desacuerdos en un bloque"
       ],
-      "video": "assets/video/entrevista-legisladora-animada.mp4",
-      "captions": "assets/video/entrevista-legisladora-animada.vtt",
-      "poster": "assets/video/entrevista-legisladora-animada.jpg",
+      "video": "assets/video/entrevista-legisladora-animada.mp4?v=2",
+      "captions": "assets/video/entrevista-legisladora-animada.vtt?v=2",
+      "poster": "assets/video/entrevista-legisladora-animada.jpg?v=2",
       "origin": "Preguntas que surgieron de una partida en la que un bloque se dividió al votar y del debate federal del Senado.",
       "transcript": [
         [
@@ -329,9 +329,9 @@ HLL.U = {
         "Proyectos que no se tratan",
         "Implementación"
       ],
-      "video": "assets/video/entrevista-asesor-animada.mp4",
-      "captions": "assets/video/entrevista-asesor-animada.vtt",
-      "poster": "assets/video/entrevista-asesor-animada.jpg",
+      "video": "assets/video/entrevista-asesor-animada.mp4?v=2",
+      "captions": "assets/video/entrevista-asesor-animada.vtt?v=2",
+      "poster": "assets/video/entrevista-asesor-animada.jpg?v=2",
       "origin": "Preguntas pensadas a partir de un proyecto que, en la simulación, quedó sin financiamiento.",
       "transcript": [
         [
