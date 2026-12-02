@@ -8,7 +8,7 @@
   const save = () => HLL.store.save();
 
   function head(n, title, lead, kicker) {
-    return '<header class="screen-head"><p class="kicker">Pantalla ' + n + (kicker ? ' · ' + kicker : '') + '</p><h1 tabindex="-1">' + title + '</h1>' + (lead ? '<p class="lead">' + lead + '</p>' : '') + '</header>';
+    return '<header class="screen-head">' + (kicker ? '<p class="kicker">' + kicker + '</p>' : '') + '<h1 tabindex="-1">' + title + '</h1>' + (lead ? '<p class="lead">' + lead + '</p>' : '') + '</header>';
   }
   function nextBar(label, id, back) {
     return '<div class="errors" id="' + id + '-errors" role="alert" tabindex="-1"></div><div class="row between">' +
@@ -45,7 +45,6 @@
       return '<section class="screen cv-hero">' +
         '<div class="cv-banner">' + '<img class="banner-img" src="assets/images/banner-congreso.jpg" srcset="assets/images/banner-congreso-1000.jpg 1000w, assets/images/banner-congreso.jpg 2000w" sizes="(max-width: 1000px) 100vw, 1240px" width="2000" height="714" alt="Ilustración: estudiantes en un recinto legislativo; una joven habla frente al micrófono, un compañero toma notas y otra levanta la mano para pedir la palabra. A la derecha, el título «Congreso Virtual».">' + '</div>' +
         '<div class="cv-intro">' +
-          '<p class="kicker light">Pantalla 1 · Bienvenida</p>' +
           '<h1 tabindex="-1" class="sr">Congreso Virtual · Hacemos la ley</h1>' +
           '<p class="slogan"><span>Una idea puede cambiar las reglas</span></p>' +
           '<div class="intro">' +
@@ -56,7 +55,6 @@
             '<button type="button" class="btn cta" id="start">' + (st.started ? 'Continuar la partida' : 'Comenzar') + ' <span aria-hidden="true">→</span></button>' +
             '<button type="button" class="btn outline-light" data-action="como">Cómo funciona</button>' +
           '</div>' +
-          '<p class="simnote">⚠ Simulación educativa: el caso, los personajes y el proyecto de ley son ficticios.</p>' +
         '</div></section>';
     },
     bind(root, st) {
@@ -137,9 +135,9 @@
           (f.comments.length ? '<ul class="comments" aria-label="Comentarios">' + f.comments.map((c) => '<li><strong>' + esc(c.a) + '</strong> ' + esc(c.t) + '</li>').join('') + '</ul>' : '') +
           '<footer>' + badge(false) + roleHint(st, f.roles) + '</footer></article>';
       };
-      return '<section class="screen">' + head(3, 'La demanda', 'Así circula el problema en <strong>Ágora</strong>, una red social inventada para esta simulación. Leé las publicaciones: aportan miradas diferentes, también críticas.', 'Redes sociales simuladas') +
+      return '<section class="screen">' + head(3, 'La demanda', 'Así circula el problema en <strong>Ágora</strong>, la red social donde circula el reclamo. Leé las publicaciones: aportan miradas diferentes, también críticas.', 'Redes sociales') +
         '<div class="split">' +
-          '<div class="feed" aria-label="Publicaciones ficticias"><div class="feed-brand"><span class="logo-agora">ágora</span><span class="badge fic">Red social ficticia</span></div>' + D.feed.map(post).join('') + '</div>' +
+          '<div class="feed" aria-label="Publicaciones de Ágora"><div class="feed-brand"><span class="logo-agora">ágora</span></div>' + D.feed.map(post).join('') + '</div>' +
           '<aside class="task sticky" aria-labelledby="t3"><h2 id="t3">Tu tarea: mapa de problemas</h2>' +
             '<p>' + esc(D.feedQuestion) + '</p>' +
             '<fieldset class="choices"><legend>Seleccioná entre 2 y 4 problemas que debería abordar una respuesta pública</legend>' +
@@ -210,7 +208,7 @@
         '<p class="counter ' + (st.evidence.length === 3 ? 'ok' : '') + '">' + st.evidence.length + ' de 3 evidencias</p>' +
         nextBar('Guardar ficha y construir el proyecto', 'go-proyecto', 'demanda') + '</aside>';
 
-      return '<section class="screen">' + head(4, 'Investigar para decidir', 'Dossier con documentos institucionales reales (resumidos), antecedentes normativos, testimonios y opiniones ficticias, y el podcast <em>Voces que hacen la ley</em>. Contrastá: no todas las fuentes dicen lo mismo.', 'Dossier') +
+      return '<section class="screen">' + head(4, 'Investigar para decidir', 'Dossier con documentos institucionales reales (resumidos), antecedentes normativos, testimonios, opiniones y el podcast <em>Voces que hacen la ley</em>. Contrastá: no todas las fuentes dicen lo mismo.', 'Dossier') +
         '<div class="split">' +
         '<div><div class="filters" role="group" aria-label="Filtrar documentos">' +
           types.concat(['mio']).map((t) => '<button type="button" class="chip' + (f === t ? ' on' : '') + '" data-filter="' + t + '" aria-pressed="' + (f === t) + '">' + (t === 'todos' ? 'Todos' : t === 'mio' ? 'Clave para mi rol' : TYPE_LABEL[t]) + '</button>').join('') +
@@ -307,7 +305,7 @@
 
       const ev = st.evidence.length ? '<details class="evmini"><summary>Tu ficha de investigación (' + st.evidence.length + ')</summary><ul>' + st.evidence.map((e) => '<li><strong>' + esc((D.sources.find((s) => s.id === e.id) || {}).title) + ':</strong> ' + esc(e.why) + '</li>').join('') + '</ul></details>' : '';
 
-      return '<section class="screen">' + head(5, 'Construir el proyecto', 'Este es el expediente del proyecto que el diputado ficticio Ramiro Acosta presentará. Consultá el articulado y realizá la tarea de tu rol.', 'Expediente legislativo') +
+      return '<section class="screen">' + head(5, 'Construir el proyecto', 'Este es el expediente del proyecto que el diputado Ramiro Acosta presentará. Consultá el articulado y realizá la tarea de tu rol.', 'Expediente legislativo') +
         '<div class="split wide-left">' + bill +
         '<aside class="task" aria-labelledby="t5"><h2 id="t5">Tu producto: ' + esc(D.roles[r].product) + '</h2><p>' + CONSIGNAS[r] + '</p>' + ev + form +
         nextBar('Guardar y llevar al Congreso', 'go-congreso', 'investigar') + '</aside></div></section>';

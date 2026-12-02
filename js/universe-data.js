@@ -83,12 +83,12 @@ HLL.U = {
 
   articles: [
     { id: 'a-campana', section: 'ficcion', featured: true, title: 'La campaña #NoAlAcosoDigital llega al Congreso', school: 'puente', curso: '5.º B', year: 2026, topic: 'Violencia digital',
-      lead: 'Un diputado ficticio anunció que presentará un proyecto para crear un programa nacional de prevención y acompañamiento.',
-      body: 'La campaña empezó con una publicación de Valentina Ríos, estudiante de 17 años (personaje ficticio). En pocos días sumó testimonios y adhesiones, pero también críticas: hay quienes sostienen que ya existen normas sobre convivencia escolar y quienes temen que la «prevención» termine en vigilancia.\n\nEl diputado Ramiro Acosta (personaje ficticio) recogió el reclamo. «Una demanda no es todavía una ley», recordó una integrante de la Red Nadie Se Banca Solo: ahora empieza el trámite.',
+      lead: 'El diputado Ramiro Acosta anunció que presentará un proyecto para crear un programa nacional de prevención y acompañamiento.',
+      body: 'La campaña empezó con una publicación de Valentina Ríos, estudiante de 17 años. En pocos días sumó testimonios y adhesiones, pero también críticas: hay quienes sostienen que ya existen normas sobre convivencia escolar y quienes temen que la «prevención» termine en vigilancia.\n\nEl diputado Ramiro Acosta recogió el reclamo. «Una demanda no es todavía una ley», recordó una integrante de la Red Nadie Se Banca Solo: ahora empieza el trámite.',
       related: [{ href: '#/podcast/ep-debate-responde', label: 'Escuchar el debate en Voces que hacen la ley' }, { href: '#/bienvenida', label: 'Jugar el caso' }] },
     { id: 'a-federal', section: 'ficcion', title: 'Ministras provinciales piden acordar el programa en el Consejo Federal', school: 'rioclaro', curso: '5.º 1.ª', year: 2026, topic: 'Funcionamiento del Congreso',
-      lead: 'Tres autoridades educativas (personajes ficticios) advierten que, sin acuerdo con las provincias, la aplicación será desigual.',
-      body: 'La carta, que forma parte del universo ficticio del Congreso Virtual, plantea que las escuelas son gestionadas por las provincias y que un programa nacional necesita concertación y recursos. El Senado, como cámara revisora, podría introducir cambios.',
+      lead: 'Tres autoridades educativas advierten que, sin acuerdo con las provincias, la aplicación será desigual.',
+      body: 'La carta plantea que las escuelas son gestionadas por las provincias y que un programa nacional necesita concertación y recursos. El Senado, como cámara revisora, podría introducir cambios.',
       related: [{ href: '#/entrevistas/e-legisladora', label: 'Ver la entrevista a la legisladora provincial' }] },
     { id: 'a-sesion', section: 'experiencia', featured: true, title: 'Crónica: así fue la sesión simulada en Los Aromos', school: 'aromos', curso: '5.º A', year: 2026, topic: 'Funcionamiento del Congreso',
       lead: 'Nota de demostración que muestra cómo se publicaría una experiencia real de aula.',
@@ -103,7 +103,7 @@ HLL.U = {
       body: 'La pregunta apareció en La Plaza y el curso decidió investigar. La nota explica cómo armaron la encuesta (sin datos personales) y qué propuestas surgieron. El caso quedó en revisión en el Laboratorio de futuras leyes.',
       related: [{ href: '#/plaza', label: 'Ver la conversación en La Plaza' }, { href: '#/casos', label: 'Ver el caso en el Laboratorio' }] },
     { id: 'a-ia', section: 'ficcion', title: 'Una app que corrige pruebas desata un nuevo conflicto (relato)', school: 'aromos', curso: '6.º A', year: 2025, topic: 'Inteligencia artificial',
-      lead: 'Relato ficticio escrito como semilla de un caso futuro.',
+      lead: 'Relato escrito como semilla de un caso futuro.',
       body: 'En una escuela imaginaria, una aplicación de inteligencia artificial empieza a corregir las evaluaciones. Algunos estudiantes celebran; otros preguntan quién revisa los errores y qué pasa con sus datos.',
       related: [{ href: '#/casos', label: 'Ver el caso en el Laboratorio' }] }
   ],

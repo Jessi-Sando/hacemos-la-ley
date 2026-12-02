@@ -71,14 +71,13 @@
 
   function badgeOf(kind) {
     if (kind === 'real') return badge(true);
-    if (kind === 'demo') return '<span class="badge demo" title="Ejemplo inventado para mostrar cómo funcionaría el espacio">Demostrativo</span>';
-    return badge(false);
+    return '';
   }
 
   function badge(real) {
     return real
       ? '<span class="badge real" title="Fuente institucional real (resumen)">Fuente real</span>'
-      : '<span class="badge fic" title="Material creado para la simulación">Ficticio</span>';
+      : '';
   }
 
   HLL.ui = { esc, nl2p, ICONS, toast, modal, closeModal, confirmBox, download, badge, badgeOf };

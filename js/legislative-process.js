@@ -148,8 +148,8 @@
     const tot = v.presentes || (v.af + v.ne + v.ab);
     const pct = (x) => (x / tot * 100).toFixed(1);
     const userLine = opts.user
-      ? '<p class="uservote"><strong>Tu voto:</strong> ' + esc(labelVote(opts.user)) + ' — se suma como 1 voto entre ' + tot + ' presentes. Los demás votos son ficticios y programados.</p>'
-      : '<p class="uservote muted">Votos de legisladores ficticios (escenario programado). Tu rol no vota en esta cámara.</p>';
+      ? '<p class="uservote"><strong>Tu voto:</strong> ' + esc(labelVote(opts.user)) + ' — se suma como 1 voto entre ' + tot + ' presentes. Los demás votos son parte del escenario programado.</p>'
+      : '<p class="uservote muted">Votos del resto de la cámara (escenario programado). Tu rol no vota en esta cámara.</p>';
     return '<div class="vote" role="group" aria-label="' + esc(title) + '">' +
       '<h4>' + esc(title) + '</h4>' +
       '<div class="votebar" aria-hidden="true"><span class="af" style="width:' + pct(v.af) + '%"></span><span class="ne" style="width:' + pct(v.ne) + '%"></span><span class="ab" style="width:' + pct(v.ab) + '%"></span></div>' +
@@ -174,7 +174,7 @@
 
   function issueTable(showDecided, dec) {
     const L = D.legislators.diputados;
-    return '<div class="tablewrap"><table class="issues"><caption>Posiciones de legisladores ficticios por punto de negociación</caption><thead><tr><th scope="col">Punto</th>' +
+    return '<div class="tablewrap"><table class="issues"><caption>Posiciones de los integrantes de la comisión por punto de negociación</caption><thead><tr><th scope="col">Punto</th>' +
       L.map((l) => '<th scope="col">' + esc(l.name) + '</th>').join('') + (showDecided ? '<th scope="col">Comisión</th>' : '') + '</tr></thead><tbody>' +
       ['fin', 'fed', 'dat'].map((k) => '<tr><th scope="row">' + esc(D.issues[k].label) + '</th>' +
         L.map((l) => '<td><span class="opt opt-' + l[k] + '">' + l[k] + '</span> ' + esc(D.issues[k][l[k]].label) + '</td>').join('') +
@@ -184,7 +184,7 @@
 
   function quotes(list) {
     return '<div class="quotes">' + list.map((l) =>
-      '<figure class="quote"><span class="badge fic">Ficticio</span><blockquote>«' + esc(l.quote) + '»</blockquote><figcaption><strong>' + esc(l.name) + '</strong><br><span>' + esc(l.bloc) + ' · ' + esc(l.stance) + '</span></figcaption></figure>').join('') + '</div>';
+      '<figure class="quote"><blockquote>«' + esc(l.quote) + '»</blockquote><figcaption><strong>' + esc(l.name) + '</strong><br><span>' + esc(l.bloc) + ' · ' + esc(l.stance) + '</span></figcaption></figure>').join('') + '</div>';
   }
 
   function articlesHtml(arts, compareTo) {
@@ -204,8 +204,8 @@
     let html = '';
 
     if (i === 0) {
-      html += '<div class="explain"><h4>Qué pasa en esta etapa</h4><p>La campaña juvenil instaló el tema, pero una demanda no es un proyecto de ley. El diputado ficticio Ramiro Acosta recoge la demanda y presenta formalmente el proyecto en la Cámara de Diputados, que pasa a ser la <strong>cámara de origen</strong>. Recibe un número de expediente y la Presidencia lo envía (lo «gira») a las comisiones que lo van a estudiar.</p></div>';
-      html += '<div class="docline"><span class="badge fic">Ficticio</span> <strong>' + esc(D.bill.expediente) + '</strong> · Autor: ' + esc(D.bill.author) + ' · Giro: Comisión de Educación; Comisión de Presupuesto y Hacienda.</div>';
+      html += '<div class="explain"><h4>Qué pasa en esta etapa</h4><p>La campaña juvenil instaló el tema, pero una demanda no es un proyecto de ley. El diputado Ramiro Acosta recoge la demanda y presenta formalmente el proyecto en la Cámara de Diputados, que pasa a ser la <strong>cámara de origen</strong>. Recibe un número de expediente y la Presidencia lo envía (lo «gira») a las comisiones que lo van a estudiar.</p></div>';
+      html += '<div class="docline"><strong>' + esc(D.bill.expediente) + '</strong> · Autor: ' + esc(D.bill.author) + ' · Giro: Comisión de Educación; Comisión de Presupuesto y Hacienda.</div>';
       html += '<fieldset class="choices" ' + (done ? 'disabled' : '') + '><legend>Antes de avanzar: ¿quién puede presentar formalmente este proyecto ante el Congreso?</legend>' +
         [['campaña', 'La campaña juvenil, directamente en el recinto'], ['legislador', 'Un/a diputado/a o senador/a, o el Poder Ejecutivo'], ['medio', 'El medio de comunicación que publicó la noticia']].map((o) =>
           '<label class="choice"><input type="radio" name="s1-answer" value="' + o[0] + '"' + (c.s1.answer === o[0] ? ' checked' : '') + '> ' + o[1] + '</label>').join('') + '</fieldset>';
@@ -220,7 +220,7 @@
     }
 
     if (i === 1) {
-      html += '<div class="explain"><h4>Qué pasa en esta etapa</h4><p>Las comisiones estudian el proyecto, escuchan a especialistas y organizaciones y discuten cambios. Hay tres puntos de conflicto. Mirá qué piensa cada integrante ficticio de la comisión.</p></div>';
+      html += '<div class="explain"><h4>Qué pasa en esta etapa</h4><p>Las comisiones estudian el proyecto, escuchan a especialistas y organizaciones y discuten cambios. Hay tres puntos de conflicto. Mirá qué piensa cada integrante de la comisión.</p></div>';
       html += quotes(D.legislators.diputados);
       html += issueTable(false);
       if (role === 'diputado' || role === 'organizacion' || role === 'asesor') {
@@ -229,7 +229,7 @@
           '<fieldset class="choices"><legend>' + verb + ' — ' + esc(D.issues[k].q) + '</legend>' +
           ['A', 'B'].map((o) => '<label class="choice"><input type="radio" name="s2-' + k + '" value="' + o + '"' + (c.s2[k] === o ? ' checked' : '') + '> ' + esc(D.issues[k][o].label) + '</label>').join('') +
           '</fieldset>').join('') + '</div>';
-        if (role !== 'diputado') html += '<p class="note">Simplificación: tu rol no vota en la comisión. En esta simulación, legisladores ficticios retoman tu recomendación al redactar el dictamen.</p>';
+        if (role !== 'diputado') html += '<p class="note">Simplificación: tu rol no vota en la comisión. En esta simulación, otros legisladores retoman tu recomendación al redactar el dictamen.</p>';
         else html += '<p class="note">Simplificación: la comisión está dividida y tu posición define la mayoría.</p>';
         const prompts = {
           diputado: ['Fundamentá tus decisiones ante la comisión', 'Explicá por qué elegiste cada opción. Podés usar las evidencias de tu ficha de investigación.'],
@@ -254,7 +254,7 @@
       html += '<div class="explain"><h4>Qué pasa en esta etapa</h4><p>La comisión firma un <strong>dictamen</strong>: su recomendación al pleno. Puede haber un dictamen de mayoría y otro de minoría. El dictamen no aprueba la ley: orienta el debate en el recinto.</p></div>';
       html += issueTable(true, sc.dec);
       html += '<div class="twocol"><section class="paper"><h4>Dictamen de mayoría (texto propuesto)</h4>' + articlesHtml(sc.v1, true) + '</section>' +
-        '<section class="paper alt"><h4>Dictamen de minoría</h4><p>Firmado por el Dip. Federico Lund (ficticio). Aconseja rechazar el proyecto por superponerse con las leyes 26.892 y 27.590 y propone, en cambio, fortalecer los programas existentes.</p></section></div>';
+        '<section class="paper alt"><h4>Dictamen de minoría</h4><p>Firmado por el Dip. Federico Lund. Aconseja rechazar el proyecto por superponerse con las leyes 26.892 y 27.590 y propone, en cambio, fortalecer los programas existentes.</p></section></div>';
       if (role === 'diputado') {
         html += '<fieldset class="choices"' + (done ? ' disabled' : '') + '><legend>¿Qué dictamen firmás?</legend>' +
           [['mayoria', 'Dictamen de mayoría (incluye tus modificaciones de la pantalla 5)'], ['disidencia', 'Dictamen de mayoría, en disidencia parcial'], ['minoria', 'Dictamen de minoría']].map((o) =>
@@ -302,7 +302,7 @@
         const P = {
           diputado: ['¿Qué esperás que haga el Senado?', 'Tu rol no vota en el Senado. Anticipá qué cambios podrían proponer y cómo responderías.', 40],
           organizacion: ['Carta de la Red a la Comisión de Educación y Cultura del Senado', 'Pedí lo que todavía falta en el texto. Sé concreto/a.', 60],
-          periodista: ['Pregunta a un senador o senadora (ficticios)', 'Elegí a quién le preguntás y qué. Una buena pregunta pone en evidencia un conflicto.', 40],
+          periodista: ['Pregunta a un senador o senadora', 'Elegí a quién le preguntás y qué. Una buena pregunta pone en evidencia un conflicto.', 40],
           asesor: ['Recomendación técnica para el Senado', 'Indicá qué artículos convendría modificar y por qué.', 60]
         }[role];
         html += textField('s5-text', P[0], c.s5.text, P[2], P[1]);
@@ -406,7 +406,7 @@
     body += '</article>';
 
     return '<section class="screen congreso">' +
-      '<header class="screen-head"><p class="kicker">Pantalla 6 · Congreso Virtual</p><h1 tabindex="-1">El Congreso en acción</h1>' +
+      '<header class="screen-head"><p class="kicker">Congreso Virtual</p><h1 tabindex="-1">El Congreso en acción</h1>' +
       '<p class="lead">El proyecto recorre distintas instancias. En cada una intervienen actores diferentes y se toman decisiones distintas. <strong>Una sola votación no convierte un proyecto en ley.</strong></p></header>' +
       stepper + body + '</section>';
   }

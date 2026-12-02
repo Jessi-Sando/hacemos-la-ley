@@ -27,7 +27,7 @@ HLL.DATA = {
   roles: {
     diputado: {
       name: 'Diputado/a', short: 'Diputada/o', icon: 'banca', color: '#27649A',
-      who: 'Ocupás una banca en la Cámara de Diputados (personaje ficticio). Representás al pueblo de tu distrito y integrás la Comisión de Educación.',
+      who: 'Ocupás una banca en la Cámara de Diputados. Representás al pueblo de tu distrito y integrás la Comisión de Educación.',
       interests: 'Que el programa sea útil para las escuelas y que consiga los votos necesarios para avanzar.',
       info: 'Antecedentes legislativos y demandas ciudadanas que llegaron a tu despacho.',
       responsibilities: ['Estudiar el proyecto y sus antecedentes', 'Proponer y fundamentar modificaciones al articulado', 'Decidir en comisión y firmar un dictamen', 'Votar en el recinto de Diputados'],
@@ -37,7 +37,7 @@ HLL.DATA = {
     },
     senador: {
       name: 'Senador/a', short: 'Senadora/or', icon: 'federal', color: '#1F7A6B',
-      who: 'Ocupás una banca en el Senado en representación de una provincia (personaje ficticio). Integrás la Comisión de Educación y Cultura del Senado.',
+      who: 'Ocupás una banca en el Senado en representación de una provincia. Integrás la Comisión de Educación y Cultura del Senado.',
       interests: 'Que el programa pueda aplicarse en todas las provincias, también en escuelas rurales y con poca conectividad.',
       info: 'Perspectivas federales y dificultades de implementación que te acercan autoridades provinciales.',
       responsibilities: ['Seguir el tratamiento en la cámara de origen', 'Revisar el proyecto cuando llegue al Senado', 'Proponer modificaciones desde una mirada federal', 'Votar en el recinto del Senado'],
@@ -47,7 +47,7 @@ HLL.DATA = {
     },
     organizacion: {
       name: 'Organización social', short: 'Organización', icon: 'megafono', color: '#B5542C',
-      who: 'Coordinás una organización ficticia, la Red «Nadie Se Banca Solo», que acompaña a jóvenes que atravesaron situaciones de acoso digital.',
+      who: 'Coordinás una organización, la Red «Nadie Se Banca Solo», que acompaña a jóvenes que atravesaron situaciones de acoso digital.',
       interests: 'Que las voces de quienes sufren acoso sean escuchadas y que la ley incluya acompañamiento real.',
       info: 'Testimonios, demandas y experiencias que la red reunió con estudiantes.',
       responsibilities: ['Reunir y cuidar testimonios', 'Representar necesidades ciudadanas', 'Presentar recomendaciones a la comisión', 'Seguir el debate y comunicarlo a la comunidad'],
@@ -57,7 +57,7 @@ HLL.DATA = {
     },
     periodista: {
       name: 'Periodista', short: 'Periodista', icon: 'micro', color: '#6A4C93',
-      who: 'Trabajás en «El Eco Federal», un medio ficticio. Cubrís educación y política.',
+      who: 'Trabajás en «El Eco Federal», un medio digital. Cubrís educación y política.',
       interests: 'Que la comunidad entienda qué se discute, quién propone qué y por qué.',
       info: 'Publicaciones, testimonios y fuentes contrapuestas que tenés que verificar.',
       responsibilities: ['Investigar y contrastar fuentes', 'Distinguir hechos, opiniones y propuestas', 'Formular preguntas a los actores', 'Producir una cobertura clara y equilibrada'],
@@ -67,7 +67,7 @@ HLL.DATA = {
     },
     asesor: {
       name: 'Asesor/a legislativo/a', short: 'Asesora/or', icon: 'lupa', color: '#8A6D1F',
-      who: 'Trabajás en el equipo técnico de un despacho legislativo (personaje ficticio). No votás: analizás y recomendás.',
+      who: 'Trabajás en el equipo técnico de un despacho legislativo. No votás: analizás y recomendás.',
       interests: 'Que el proyecto sea jurídicamente consistente, financiable y aplicable.',
       info: 'Antecedentes jurídicos, competencias institucionales y problemas de implementación.',
       responsibilities: ['Analizar la viabilidad jurídica', 'Revisar competencias de Nación y provincias', 'Señalar necesidades de financiamiento', 'Elaborar recomendaciones técnicas'],
@@ -125,10 +125,10 @@ HLL.DATA = {
       reveals: ['p6', 'p2', 'p3'], comments: []
     },
     {
-      id: 'f5', kind: 'noticia', author: 'El Eco Federal', handle: 'medio ficticio', tag: 'Noticia',
+      id: 'f5', kind: 'noticia', author: 'El Eco Federal', handle: '@elecofederal', tag: 'Noticia',
       time: 'hoy', avatar: 'EF', roles: ['periodista', 'diputado', 'asesor'],
       title: 'Una campaña estudiantil llega al Congreso: un diputado anuncia un proyecto',
-      text: 'El diputado Ramiro Acosta (personaje ficticio) anunció que presentará un proyecto para crear un programa nacional de prevención y acompañamiento frente a la violencia digital en las escuelas. «Recogemos una demanda que nos trajeron los propios estudiantes», dijo. Desde otros bloques advierten que «ya existen normas sobre convivencia escolar» y preguntan cómo se financiaría.',
+      text: 'El diputado Ramiro Acosta anunció que presentará un proyecto para crear un programa nacional de prevención y acompañamiento frente a la violencia digital en las escuelas. «Recogemos una demanda que nos trajeron los propios estudiantes», dijo. Desde otros bloques advierten que «ya existen normas sobre convivencia escolar» y preguntan cómo se financiaría.',
       reveals: ['p1'], comments: []
     },
     {
@@ -194,31 +194,31 @@ HLL.DATA = {
 
     /* ---- Materiales ficticios ---- */
     { id: 'e1', type: 'especialista', real: false, title: 'Entrevista a una psicóloga escolar',
-      origin: 'Lic. Carla Medina — personaje ficticio',
+      origin: 'Lic. Carla Medina',
       body: '«Lo que más ayuda es que el chico o la chica sepa a quién recurrir y que el adulto que escucha no minimice. Los protocolos sirven si alguien está formado para aplicarlos. Las campañas sueltas, sin seguimiento, suelen quedarse cortas».',
       roles: ['organizacion', 'diputado'] },
     { id: 'e2', type: 'especialista', real: false, title: 'Columna: «Cuidar no es vigilar»',
-      origin: 'Dra. Inés Paredes, abogada en derechos digitales — personaje ficticio',
+      origin: 'Dra. Inés Paredes, abogada en derechos digitales',
       body: '«Supervisar los dispositivos personales de estudiantes puede chocar con su intimidad y con la protección de datos. Una política de prevención debería apoyarse en la educación, la confianza y canales seguros para pedir ayuda».',
       roles: ['asesor', 'periodista', 'organizacion'] },
     { id: 'c1', type: 'perspectiva', real: false, title: 'Opinión: «No hace falta otra ley»',
-      origin: 'Columnista de El Eco Federal — personaje ficticio',
+      origin: 'Columnista de El Eco Federal',
       body: '«Ya hay normas de convivencia escolar y un programa contra el grooming. Sumar leyes no resuelve nada si no se aplican las existentes. Mejor fortalecer lo que hay».',
       roles: ['periodista', 'diputado', 'asesor'] },
     { id: 'c2', type: 'perspectiva', real: false, title: '«¿Quién paga y quién aplica?»',
-      origin: 'Ministra de Educación de una provincia — personaje ficticio',
+      origin: 'Ministra de Educación de una provincia',
       body: '«Las escuelas las gestionamos las provincias. Si Nación crea un programa, tiene que acordarlo con nosotras y traer recursos. Si no, es una obligación más sin con qué cumplirla».',
       roles: ['senador', 'asesor'] },
     { id: 't1', type: 'testimonio', real: false, title: 'Testimonio de un docente rural',
-      origin: 'Prof. Andrés Quiroga — personaje ficticio',
+      origin: 'Prof. Andrés Quiroga',
       body: '«Tengo alumnos que viajan una hora para llegar. El acoso digital también llega acá, aunque la conexión sea mala. Necesito formación presencial y un equipo al que llamar cuando no sé qué hacer».',
       roles: ['senador', 'organizacion'] },
     { id: 't2', type: 'testimonio', real: false, title: 'Testimonio de una madre',
-      origin: 'Claudia, madre de un estudiante — personaje ficticio',
+      origin: 'Claudia, madre de un estudiante',
       body: '«Me enteré tarde de lo que le pasaba a mi hijo. Nadie de la escuela nos avisó y yo no sabía cómo preguntarle. Las familias también necesitamos orientación».',
       roles: ['organizacion', 'diputado', 'periodista'] },
 
-    /* ---- Podcast «Voces que hacen la ley» (ficticio) ----
+    /* ---- Podcast «Voces que hacen la ley» ----
      Para sumar un audio: guardá el archivo en assets/audio/ y reemplazá
      audio: null por su ruta, por ejemplo audio: 'assets/audio/ep1.mp3'.
      Con audio: null solo se muestra la transcripción (no hay reproductor falso). */
@@ -229,7 +229,7 @@ HLL.DATA = {
       origin: 'Podcast del universo · voces generadas con IA', body: 'Debate sobre el límite entre prevenir y vigilar: protocolos, privacidad, personal formado y la desigualdad de recursos entre escuelas.',
       link: { href: '#/podcast/ep-debate-celular', label: 'Escuchar el episodio (19 min)' }, roles: ['asesor', 'senador', 'organizacion'] },
     { id: 'pod1', type: 'podcast', real: false, title: 'Radio del centro de estudiantes · «Lo que pasa en el grupo»',
-      origin: 'Programa de radio escolar ficticio — transcripción', audio: null,
+      origin: 'Programa de radio escolar — transcripción', audio: null,
       transcript: [
         ['Conductora', 'Hoy hablamos con estudiantes. ¿Dónde empieza el acoso digital?'],
         ['Valentina (17)', 'Muchas veces en el grupo del curso. Una captura, un sticker con tu cara, y de golpe se ríen todos.'],
@@ -239,7 +239,7 @@ HLL.DATA = {
       ],
       roles: ['organizacion', 'periodista', 'diputado'] },
     { id: 'pod2', type: 'podcast', real: false, title: 'Radio del centro de estudiantes · «La escuela no estaba preparada»',
-      origin: 'Programa de radio escolar ficticio — transcripción', audio: null,
+      origin: 'Programa de radio escolar — transcripción', audio: null,
       transcript: [
         ['Conductora', 'Una orientadora escolar y una directora nos cuentan qué pasa del otro lado.'],
         ['Orientadora', 'Cuando llega un caso, lo primero es escuchar y no exponer a nadie. Pero cada escuela inventa su protocolo.'],
@@ -248,7 +248,7 @@ HLL.DATA = {
       ],
       roles: ['asesor', 'organizacion', 'diputado'] },
     { id: 'pod3', type: 'podcast', real: false, title: 'Radio del centro de estudiantes · «¿Una ley para todo el país?»',
-      origin: 'Programa de radio escolar ficticio — transcripción', audio: null,
+      origin: 'Programa de radio escolar — transcripción', audio: null,
       transcript: [
         ['Conductor', '¿Puede un programa nacional funcionar igual en una gran ciudad y en un paraje rural?'],
         ['Ministra provincial', 'Igual, no. Necesitamos acordar cómo se aplica en cada provincia, y eso se discute en el Consejo Federal de Educación.'],
@@ -260,15 +260,15 @@ HLL.DATA = {
 
   /* Información exclusiva por rol */
   exclusive: {
-    diputado: { title: 'Memo del bloque (ficticio): cómo conseguir apoyos',
+    diputado: { title: 'Memo del bloque: cómo conseguir apoyos',
       body: 'En la comisión hay tres posiciones: quienes apoyan el proyecto tal como está, quienes exigen saber cómo se financia y quienes temen que se superponga con las leyes 26.892 y 27.590. Si el proyecto aclara financiamiento y articulación con normas existentes, crece la posibilidad de un dictamen amplio.' },
-    senador: { title: 'Carta de autoridades educativas de tres provincias (ficticia)',
+    senador: { title: 'Carta de autoridades educativas de tres provincias',
       body: '«Solicitamos que cualquier programa nacional se implemente de manera concertada con las jurisdicciones, contemple escuelas rurales y de baja conectividad, y prevea recursos. Sin acuerdo federal, la aplicación será desigual».' },
-    organizacion: { title: 'Mapa de demandas de la Red (ficticio)',
+    organizacion: { title: 'Mapa de demandas de la Red',
       body: 'De las conversaciones con estudiantes surgen cuatro pedidos que se repiten: saber a quién recurrir, que los adultos estén formados, que no se exponga a quien cuenta lo que le pasa y que la prevención no se convierta en vigilancia. (Síntesis cualitativa, sin datos estadísticos).' },
     periodista: { title: 'Libreta de fuentes: contradicciones a verificar',
-      body: 'El autor del proyecto (ficticio) dijo en un programa de radio que «el programa no tiene costo». Una asesora técnica (ficticia) te dijo off the record que «sin partidas específicas no hay capacitaciones». ¿Quién tiene razón? Revisá qué dice el proyecto sobre financiamiento.' },
-    asesor: { title: 'Ficha técnica interna (ficticia)',
+      body: 'El autor del proyecto dijo en un programa de radio que «el programa no tiene costo». Una asesora técnica te dijo off the record que «sin partidas específicas no hay capacitaciones». ¿Quién tiene razón? Revisá qué dice el proyecto sobre financiamiento.' },
+    asesor: { title: 'Ficha técnica interna',
       body: 'Puntos críticos: 1) competencias concurrentes Nación–provincias en educación (Ley 26.206); 2) el proyecto no indica fuente de financiamiento (ver Ley 24.156, art. 38); 3) cualquier supervisión de comunicaciones debe evaluarse frente a la Ley 25.326 y al derecho a la intimidad; 4) riesgo de superposición con la Ley 26.892.' }
   },
 
@@ -276,8 +276,8 @@ HLL.DATA = {
   /* Pantalla 5 — proyecto de ley ficticio                               */
   bill: {
     title: 'Programa Nacional de Prevención y Acompañamiento frente a la Violencia Digital en Ámbitos Educativos',
-    expediente: 'Expte. HLL-0001-D-2026 (ficticio)',
-    author: 'Dip. Ramiro Acosta (personaje ficticio)',
+    expediente: 'Expte. HLL-0001-D-2026',
+    author: 'Dip. Ramiro Acosta',
     formula: 'El Senado y Cámara de Diputados de la Nación Argentina, reunidos en Congreso, etc., sancionan con fuerza de Ley:',
     fundamentos: 'Este proyecto recoge una demanda impulsada por estudiantes secundarios de distintas provincias, que visibilizaron situaciones de violencia y acoso digital y la falta de herramientas en las escuelas para prevenirlas y acompañar a quienes las atraviesan. Se propone crear un programa nacional que promueva la prevención, la capacitación de las comunidades educativas y mecanismos de orientación y acompañamiento.',
     articles: [
@@ -315,21 +315,21 @@ HLL.DATA = {
   /* Pantalla 6 — personajes ficticios del Congreso                      */
   legislators: {
     diputados: [
-      { name: 'Dip. Ramiro Acosta', bloc: 'Frente Ciudadano (ficticio)', stance: 'Autor', fin: 'A', fed: 'B', dat: 'A',
+      { name: 'Dip. Ramiro Acosta', bloc: 'Frente Ciudadano', stance: 'Autor', fin: 'A', fed: 'B', dat: 'A',
         quote: 'Este proyecto nace de los estudiantes. No podemos responderles con indiferencia: cada escuela tiene que saber qué hacer.' },
-      { name: 'Dip. Marta Sosa', bloc: 'Preside la Comisión de Educación (ficticia)', stance: 'Condicional', fin: 'A', fed: 'A', dat: 'A',
+      { name: 'Dip. Marta Sosa', bloc: 'Preside la Comisión de Educación', stance: 'Condicional', fin: 'A', fed: 'A', dat: 'A',
         quote: 'Acompaño la idea, pero quiero ver con qué recursos y cómo se acuerda con las provincias. Sin eso, firmo en disidencia.' },
-      { name: 'Dip. Federico Lund', bloc: 'Alianza Renovación (ficticio)', stance: 'En contra', fin: 'B', fed: 'B', dat: 'B',
+      { name: 'Dip. Federico Lund', bloc: 'Alianza Renovación', stance: 'En contra', fin: 'B', fed: 'B', dat: 'B',
         quote: 'Ya existen la Ley 26.892 y la 27.590. Si igual se aprueba, que las escuelas puedan controlar lo que circula.' },
-      { name: 'Dip. Noelia Gauna', bloc: 'Bloque Federal Joven (ficticio)', stance: 'A favor con cambios', fin: 'A', fed: 'A', dat: 'A',
+      { name: 'Dip. Noelia Gauna', bloc: 'Bloque Federal Joven', stance: 'A favor con cambios', fin: 'A', fed: 'A', dat: 'A',
         quote: 'No voy a votar nada que habilite revisar celulares de adolescentes. Prevenir es educar, no vigilar.' }
     ],
     senado: [
-      { name: 'Sen. Héctor Villalba', bloc: 'Por una provincia del NOA (ficticio)', stance: 'Federalista',
+      { name: 'Sen. Héctor Villalba', bloc: 'Por una provincia del NOA', stance: 'Federalista',
         quote: 'En mi provincia hay escuelas sin conexión estable. Si no se acuerda con las provincias, esta ley no llega.' },
-      { name: 'Sen. Laura Brizuela', bloc: 'Por una provincia patagónica (ficticio)', stance: 'A favor',
+      { name: 'Sen. Laura Brizuela', bloc: 'Por una provincia patagónica', stance: 'A favor',
         quote: 'El problema es real y nacional. Mejoremos el texto, pero no lo frenemos.' },
-      { name: 'Sen. Ezequiel Moreno', bloc: 'Por una provincia del centro (ficticio)', stance: 'Fiscalista',
+      { name: 'Sen. Ezequiel Moreno', bloc: 'Por una provincia del centro', stance: 'Fiscalista',
         quote: '¿Cuánto cuesta y de dónde sale? Sin esa respuesta, no hay programa.' }
     ]
   },
@@ -356,6 +356,6 @@ HLL.DATA = {
     'Los resultados de las votaciones son escenarios programados, no estadísticas reales.',
     'El cómputo de abstenciones y algunos plazos reglamentarios dependen de los reglamentos de cada cámara: quedan pendientes de revisión docente.',
     'La promulgación parcial (art. 80) tiene requisitos que la simulación resume y no desarrolla.',
-    'Organizaciones, periodistas y asesores no votan: en la simulación, sus recomendaciones influyen porque legisladores ficticios las retoman.'
+    'Organizaciones, periodistas y asesores no votan: en la simulación, sus recomendaciones influyen porque otros legisladores las retoman.'
   ]
 };

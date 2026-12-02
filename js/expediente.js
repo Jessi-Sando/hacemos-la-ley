@@ -50,7 +50,7 @@
     }
     if (r === 'periodista') {
       if (!p.headline) return '<p class="muted">Sin cobertura todavía.</p>';
-      return '<div class="newsprint"><p class="kicker">El Eco Federal · medio ficticio</p><h4>' + esc(p.headline) + '</h4><p class="lead">' + esc(p.lead) + '</p>' + nl2p(p.body) +
+      return '<div class="newsprint"><p class="kicker">El Eco Federal</p><h4>' + esc(p.headline) + '</h4><p class="lead">' + esc(p.lead) + '</p>' + nl2p(p.body) +
         '<p class="small">Fuentes citadas: ' + (p.sources || []).map(feedTitleOrSrc).map(esc).join('; ') + '</p></div>';
     }
     if (r === 'asesor') {
@@ -79,7 +79,7 @@
     const h = opts.h || 'h3';
     let html = '';
     html += '<div class="status status-' + status.key + '"><span>Estado</span><strong>' + esc(status.label) + '</strong><small>' + esc(status.text) + '</small></div>';
-    html += '<p class="docline"><span class="badge fic">Ficticio</span> ' + esc(D.bill.expediente) + ' · ' + esc(D.bill.title) + '</p>';
+    html += '<p class="docline">' + esc(D.bill.expediente) + ' · ' + esc(D.bill.title) + '</p>';
 
     html += '<' + h + '>Rol</' + h + '>' + (R ? '<p><strong>' + esc(R.name) + '</strong> — ' + esc(R.mission) + ' Producto: ' + esc(R.product) + '.</p>' : '<p class="muted">Sin rol.</p>');
 
@@ -88,7 +88,7 @@
     if (st.demand.question) html += '<p><em>Pregunta para investigar:</em> ' + esc(st.demand.question) + '</p>';
 
     html += '<' + h + '>Ficha de investigación</' + h + '>';
-    html += st.evidence.length ? '<ol>' + st.evidence.map((e) => '<li><strong>' + esc(srcTitle(e.id)) + '</strong>' + ((D.sources.find((s) => s.id === e.id) || {}).real ? ' (fuente real)' : ' (ficticio)') + '<br>' + esc(e.why) + '</li>').join('') + '</ol>' : '<p class="muted">Sin evidencias seleccionadas.</p>';
+    html += st.evidence.length ? '<ol>' + st.evidence.map((e) => '<li><strong>' + esc(srcTitle(e.id)) + '</strong>' + ((D.sources.find((s) => s.id === e.id) || {}).real ? ' (fuente real)' : '') + '<br>' + esc(e.why) + '</li>').join('') + '</ol>' : '<p class="muted">Sin evidencias seleccionadas.</p>';
 
     html += '<' + h + '>' + (R ? esc(R.product) : 'Producción') + '</' + h + '>' + productionHtml(st);
     if (st.role && !['diputado', 'senador'].includes(st.role)) html += '<p class="small">Este aporte figura como <strong>aporte vinculado</strong> al expediente: no modifica el articulado por sí mismo.</p>';
@@ -106,7 +106,7 @@
       html += '<li>Diputados: ' + sc.dipVote.af + ' afirmativos, ' + sc.dipVote.ne + ' negativos, ' + sc.dipVote.ab + ' abstenciones → ' + (sc.dipApproved ? 'aprobado' : 'rechazado') + '.' + (st.role === 'diputado' ? ' Tu voto: ' + esc(st.congress.s4.vote) + '.' : '') + '</li>';
       if (sc.dipApproved && st.congress.s5.locked) html += '<li>Senado: ' + sc.senVote.af + ' afirmativos, ' + sc.senVote.ne + ' negativos, ' + sc.senVote.ab + ' abstenciones → ' + (sc.senChanged ? 'aprobado con modificaciones' : 'aprobado sin cambios') + '.' + (st.role === 'senador' ? ' Tu voto: ' + esc(st.congress.s5.vote) + '.' : '') + '</li>';
       if (sc.returnVote && st.congress.stage > 4) html += '<li>Vuelta a Diputados (' + (sc.returnChoice === 'insistir' ? 'insistencia' : 'aceptación') + '): ' + sc.returnVote.af + ' afirmativos, ' + sc.returnVote.ne + ' negativos.</li>';
-      html += '</ul><p class="small">Votos ficticios programados según escenarios coherentes con el procedimiento.</p>';
+      html += '</ul><p class="small">Votos programados según escenarios coherentes con el procedimiento.</p>';
     }
     html += '<' + h + '>Intervenciones durante el tratamiento</' + h + '>' + congressTexts(st);
     html += '<' + h + '>Registro de decisiones</' + h + '>' + (st.log.length ? '<ol class="log">' + st.log.map((l) => '<li><time>' + new Date(l.t).toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' }) + '</time> ' + esc(l.msg) + '</li>').join('') + '</ol>' : '<p class="muted">Sin registros.</p>');
@@ -143,7 +143,7 @@
       '<h2>Reflexión</h2>' + qs.map((q) => '<h3>' + esc(q.q) + '</h3>' + (refl[q.id] ? nl2p(refl[q.id]) : '<p class="muted">Sin respuesta.</p>')).join('');
     const css = 'body{font-family:Arial,Helvetica,sans-serif;max-width:820px;margin:2rem auto;padding:0 1rem;color:#263443;line-height:1.5}h1{color:#142D4E}h2{color:#27649A;border-bottom:2px solid #D6A84B;padding-bottom:.2rem;margin-top:1.8rem}.badge{background:#fff3d6;border:1px solid #D6A84B;border-radius:4px;padding:0 .3rem;font-size:.8rem}.muted,.small{color:#5a6877;font-size:.9rem}.status{background:#EAF3FA;padding:.8rem 1rem;border-left:5px solid #27649A}.status span{display:block;font-size:.8rem;text-transform:uppercase}.status small{display:block}.tag{font-size:.75rem;background:#EAF3FA;border-radius:4px;padding:0 .3rem;margin-left:.3rem}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccd;padding:.3rem;vertical-align:top;font-size:.9rem}.timeline li.done strong::after{content:" ✓"}.timeline span{display:block;color:#5a6877;font-size:.9rem}';
     const html = '<!DOCTYPE html><html lang="es-AR"><head><meta charset="utf-8"><title>Hacemos la ley — Resumen de la experiencia</title><style>' + css + '</style></head><body>' +
-      '<p><strong>SIMULACIÓN EDUCATIVA.</strong> Personajes, testimonios, noticias, votos y proyecto de ley son ficticios.</p>' +
+      '<p><strong>Hacemos la ley</strong> · Simulación educativa</p>' +
       '<h1>Hacemos la ley — Resumen de mi experiencia</h1><p>Generado el ' + new Date().toLocaleString('es-AR') + '</p>' + body + '</body></html>';
     HLL.ui.download('hacemos-la-ley-resumen.html', html, 'text/html;charset=utf-8');
     HLL.ui.toast('Resumen descargado. Podés abrirlo en el navegador e imprimirlo como PDF.', 'ok');

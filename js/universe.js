@@ -11,7 +11,7 @@
   /* Utilidades                                                          */
   /* ------------------------------------------------------------------ */
   const school = (id) => U.schools.find((s) => s.id === id) || (id === 'equipo' ? { name: 'Equipo de Hacemos la ley', city: '' } : { name: id, city: '' });
-  const KIND = { ficcion: 'Ficción', experiencia: 'Experiencias', debate: 'Debate' };
+  const KIND = { ficcion: 'Historias del caso', experiencia: 'Experiencias', debate: 'Debate' };
   const spaceOf = (id) => U.spaces.find((s) => s.id === id);
   const fmtDate = (iso) => new Date(iso + (iso.length === 10 ? 'T12:00:00' : '')).toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric' });
   const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
@@ -59,9 +59,7 @@
       '<p class="kicker">Espacio · ' + esc(s.dim) + '</p><h1 tabindex="-1">' + esc(s.name) + '</h1>' +
       '<p class="lead">' + (lead || esc(s.desc)) + '</p></div></header>';
   }
-  function demoNote(text) {
-    return '<p class="note demo-note"><span class="badge demo">Demostrativo</span> ' + (text || ('Las escuelas, cursos y producciones de este espacio son ejemplos inventados para mostrar cómo funcionaría.' + (remoteOn() ? ' Los aportes que envíes llegan al equipo docente y se publican solo si los aprueba.' : ' Lo que cargues se guarda solo en este navegador.'))) + '</p>';
-  }
+  function demoNote() { return ''; }
   function relatedLinks(list) {
     if (!list || !list.length) return '';
     return '<p class="related"><span>Relacionado:</span> ' + list.map((r) => '<a href="' + r.href + '">' + esc(r.label) + ' →</a>').join(' ') + '</p>';
@@ -240,6 +238,10 @@
           '<p class="kicker">Experiencia central</p><h2 id="cv-t">' + esc(cv.name) + '</h2><p>' + esc(cv.desc) + ' Ocho pantallas, cinco roles y un expediente que registra tus decisiones.</p>' +
           '<a class="btn cta" href="#/' + (cont ? D.steps[Math.min(st.maxStep, 7)].id : 'bienvenida') + '">' + (cont ? 'Continuar mi partida' : 'Elegí tu rol y viví la experiencia legislativa') + ' <span aria-hidden="true">→</span></a></div></article>' +
 
+        '<section class="about" aria-labelledby="ab-t"><h2 id="ab-t" class="sectitle">Sobre esta experiencia</h2>' +
+          '<p><strong>Hacemos la ley es una simulación educativa.</strong> El caso, los personajes, las escuelas, las publicaciones, las noticias, las entrevistas y el proyecto de ley fueron creados para esta experiencia; cualquier coincidencia con personas o instituciones reales es casual.</p>' +
+          '<p>Las normas y los procedimientos marcados como ' + badgeOf('real') + ' son reales y están resumidos: consultá siempre el texto oficial. Las voces de los podcasts y de las entrevistas animadas fueron generadas con inteligencia artificial.</p>' +
+          '<p class="small">' + (remoteOn() ? 'Los aportes se envían a una planilla que administra el equipo docente y se publican solo si un docente los aprueba. ' : 'Lo que cargás en los formularios se guarda solo en tu navegador. ') + '<button type="button" class="linkbtn" data-action="como">Ver cómo funciona</button></p></section>' +
         '<h2 class="sectitle">Espacios del universo</h2><p class="small">Se recorren en cualquier orden. Ninguno es obligatorio para jugar el Congreso Virtual.</p>' +
         '<ul class="spacegrid">' + cards + '</ul>' +
 
@@ -250,11 +252,7 @@
         '<section class="trajectory" aria-labelledby="tr-t"><h2 id="tr-t" class="sectitle">Una trayectoria de 4.º a 6.º año</h2><p class="small">Es una trayectoria sugerida, no una división rígida: cualquier estudiante puede producir desde 4.º.</p><ol class="trgrid">' +
           U.trajectory.map((t) => '<li><span class="tr-curso">' + esc(t.curso) + '</span><h3>' + esc(t.title) + '</h3><p>' + esc(t.text) + '</p></li>').join('') + '</ol></section>' +
 
-        '<section class="legend" aria-labelledby="lg-t"><h2 id="lg-t" class="sectitle">Cómo leer los contenidos</h2><ul>' +
-          '<li>' + badgeOf('fic') + ' Parte del universo narrativo: personajes, casos y hechos inventados.</li>' +
-          '<li>' + badgeOf('real') + ' Normas e información institucional real, resumida. Verificá siempre el texto oficial.</li>' +
-          '<li>' + badgeOf('demo') + ' Ejemplos inventados que muestran cómo funcionaría un espacio con escuelas reales.</li></ul>' +
-          '<p class="small">' + (remoteOn() ? 'Los aportes se envían a una planilla que administra el equipo docente y se publican solo si un docente los aprueba. Usuarios, registro institucional y archivo permanente quedan para una etapa siguiente. ' : 'En esta maqueta, todo lo que cargás se guarda solo en tu navegador. Publicar producciones, moderar y compartir entre escuelas queda para una segunda etapa. ') + '<button type="button" class="linkbtn" data-action="como">Ver qué es local y qué es futuro</button></p></section>' +
+
         '</section>';
     },
     bind() {}
@@ -274,7 +272,7 @@
     title: 'Proponé un episodio', titleField: 'title', submit: 'Guardar propuesta',
     fields: [
       { id: 'title', label: 'Título del episodio', min: 5 },
-      { id: 'kind', label: 'Tipo', type: 'select', options: [['ficcion', 'Ficción del universo'], ['experiencia', 'Experiencia real de aula']] },
+      { id: 'kind', label: 'Tipo', type: 'select', options: [['ficcion', 'Historias del caso'], ['experiencia', 'Experiencia real de aula']] },
       { id: 'school', label: 'Escuela', type: 'select', options: schoolOpts(), half: true },
       { id: 'curso', label: 'Curso', half: true, max: 20 },
       { id: 'desc', label: 'Descripción', type: 'textarea', min: 40 },
@@ -286,7 +284,7 @@
       const f = fstate('podcast');
       let html = spaceHead('podcast', 'Puerta de entrada sonora al universo. Cada temporada la coordina un 6.º año, con aportes de 4.º y 5.º, y queda disponible para las generaciones siguientes.') +
         demoNote('El universo de los episodios es ficticio; las escuelas y cursos que los firman son ejemplos. Los audios usan una voz sintética de demostración y siempre tienen su transcripción.') +
-        filterBar('podcast', [{ key: 'school', label: 'Escuela', options: schoolOpts() }, { key: 'year', label: 'Año', options: U.years }, { key: 'kind', label: 'Tipo', options: [['ficcion', 'Ficción'], ['debate', 'Debate'], ['experiencia', 'Experiencias']] }]);
+        filterBar('podcast', [{ key: 'school', label: 'Escuela', options: schoolOpts() }, { key: 'year', label: 'Año', options: U.years }, { key: 'kind', label: 'Tipo', options: [['ficcion', 'Historias del caso'], ['debate', 'Debate'], ['experiencia', 'Experiencias']] }]);
       U.podcast.forEach((season) => {
         const eps = season.episodes.map(episodeFull);
         const shown = eps.filter((e) => match(e, f, {}));
@@ -303,7 +301,7 @@
       });
       html += communityBlock('podcast', 'Propuestas de episodios de la comunidad', (x) => {
         const f = x.fields;
-        return '<article class="artcard"><p class="ep-meta"><span class="ptag">' + (f.kind === 'experiencia' ? 'Experiencias' : 'Ficción') + '</span> ' + commBadge + '</p><h3>' + esc(f.title) + '</h3><p>' + esc(f.desc) + '</p>' +
+        return '<article class="artcard"><p class="ep-meta"><span class="ptag">' + (f.kind === 'experiencia' ? 'Experiencias' : 'Historias del caso') + '</span> ' + commBadge + '</p><h3>' + esc(f.title) + '</h3><p>' + esc(f.desc) + '</p>' +
           '<details><summary>Guion o preguntas</summary>' + nl2p(f.script) + '</details><p class="small muted">' + esc(f.curso || '') + ' · ' + esc(school(f.school).name) + ' · ' + yearOf(x) + ' · propuesta, todavía sin audio</p></article>';
       });
       html += formBlock('podcast', podcastForm) + otherSpaces('podcast');
@@ -321,7 +319,7 @@
   const diarioForm = {
     title: 'Enviá un artículo', submit: 'Guardar artículo',
     fields: [
-      { id: 'section', label: 'Sección', type: 'select', options: [['ficcion', 'Ficción del universo'], ['experiencia', 'Experiencias reales']] },
+      { id: 'section', label: 'Sección', type: 'select', options: [['ficcion', 'Historias del caso'], ['experiencia', 'Experiencias reales']] },
       { id: 'topic', label: 'Tema', type: 'select', options: U.topics },
       { id: 'title', label: 'Titular', min: 10 },
       { id: 'school', label: 'Escuela', type: 'select', options: schoolOpts(), half: true },
@@ -334,7 +332,7 @@
   const allArticles = () => U.articles.concat(comm('diario').map((x) => ({
     id: 'c-' + x.id, community: true, section: x.fields.section === 'experiencia' ? 'experiencia' : 'ficcion', title: x.fields.title, lead: x.fields.lead,
     body: x.fields.body + (x.fields.sources ? '\n\nFuentes: ' + x.fields.sources : ''), school: x.fields.school, curso: x.fields.curso || 'Redacción', year: yearOf(x), topic: x.fields.topic, related: [] })));
-  const sectionLabel = (s) => s === 'ficcion' ? 'Ficción' : 'Experiencias reales';
+  const sectionLabel = (s) => s === 'ficcion' ? 'Historias del caso' : 'Experiencias reales';
   function articleCard(a, big) {
     return '<article class="artcard' + (big ? ' big' : '') + ' sec-' + a.section + '"><p class="ep-meta"><span class="ptag">' + sectionLabel(a.section) + '</span> ' + (a.community ? commBadge : badgeOf(a.section === 'ficcion' ? 'fic' : 'demo')) + '</p>' +
       '<h3><a href="#/diario/' + a.id + '">' + esc(a.title) + '</a></h3><p>' + esc(a.lead) + '</p><p class="small muted">' + esc(a.curso) + ' · ' + esc(school(a.school).name) + ' · ' + a.year + ' · ' + esc(a.topic) + '</p></article>';
@@ -354,11 +352,11 @@
       const list = every.filter((a) => match(a, f, { q: (a) => a.title + ' ' + a.lead + ' ' + a.body }));
       const filtering = Object.values(f).some(Boolean);
       const featured = U.articles.filter((a) => a.featured);
-      return '<section class="screen space">' + spaceHead('diario', 'Medio producido por estudiantes con dos secciones bien diferenciadas: <strong>ficción</strong> (sucesos nuevos del universo narrativo) y <strong>experiencias reales</strong> (debates, visitas, entrevistas y proyectos escolares).') +
+      return '<section class="screen space">' + spaceHead('diario', 'Medio producido por estudiantes con dos secciones bien diferenciadas: <strong>historias del caso</strong> (sucesos nuevos de la historia) y <strong>experiencias reales</strong> (debates, visitas, entrevistas y proyectos escolares).') +
         demoNote('Las notas de «experiencias reales» de esta maqueta son ejemplos: muestran cómo se publicarían. Las de ficción forman parte del universo.') +
         (filtering ? '' : '<section class="frontpage" aria-label="Portada editorial"><h2 class="sectitle">Portada</h2><div class="frontgrid">' + featured.map((a) => articleCard(a, true)).join('') + '</div></section>') +
         '<h2 class="sectitle">Archivo</h2>' +
-        filterBar('diario', [{ type: 'search', placeholder: 'Buscar en las notas' }, { key: 'section', label: 'Sección', options: [['ficcion', 'Ficción'], ['experiencia', 'Experiencias reales']] }, { key: 'school', label: 'Escuela', options: schoolOpts() }, { key: 'year', label: 'Año', options: U.years }, { key: 'topic', label: 'Tema', options: U.topics }]) +
+        filterBar('diario', [{ type: 'search', placeholder: 'Buscar en las notas' }, { key: 'section', label: 'Sección', options: [['ficcion', 'Historias del caso'], ['experiencia', 'Experiencias reales']] }, { key: 'school', label: 'Escuela', options: schoolOpts() }, { key: 'year', label: 'Año', options: U.years }, { key: 'topic', label: 'Tema', options: U.topics }]) +
         commStatus() + countLine(list.length, every.length) +
         (list.length ? '<div class="artgrid">' + list.map((a) => articleCard(a)).join('') + '</div>' : '<p class="empty">No hay notas con esos filtros.</p>') +
         formBlock('diario', diarioForm) + otherSpaces('diario') + '</section>';
@@ -423,7 +421,7 @@
           '<div class="convert"><span class="small">Convertir esta conversación en:</span> <button type="button" class="chip" data-conv="diario" data-post="' + p.id + '">Nota del diario</button><button type="button" class="chip" data-conv="podcast" data-post="' + p.id + '">Episodio</button><button type="button" class="chip" data-conv="casos" data-post="' + p.id + '">Caso para el laboratorio</button></div>' +
           '</article>';
       };
-      return '<section class="screen space">' + spaceHead('plaza', 'Espacio de encuentro entre escuelas para preguntar, proponer, votar encuestas y convocar actividades. Es la comunidad educativa: no confundir con «Ágora», la red social ficticia del caso.') +
+      return '<section class="screen space">' + spaceHead('plaza', 'Espacio de encuentro entre escuelas para preguntar, proponer, votar encuestas y convocar actividades. Es la comunidad educativa: no confundir con «Ágora», la red social del caso.') +
         '<p class="note">🛡️ Sin perfiles personales públicos ni mensajes privados: las publicaciones se firman con curso y escuela. Todo comentario pasa por moderación docente. No compartas relatos personales de acoso; si necesitás ayuda, hablá con un adulto de confianza de tu escuela.</p>' +
         demoNote('Las publicaciones con insignia violeta son demostrativas.' + (remoteOn() ? ' Lo que publiques o comentes llega a moderación docente y aparece cuando se aprueba.' : ' Lo que escribas queda solo en este navegador.')) +
         filterBar('plaza', [{ key: 'type', label: 'Categoría', options: U.plazaTypes }, { key: 'school', label: 'Escuela', options: schoolOpts() }, { key: 'topic', label: 'Tema', options: U.topics }]) +
@@ -480,7 +478,7 @@
           '</div><div class="iv-body"><p class="ep-meta"><span class="ptag lvl-' + it.level + '">' + esc(lv.label) + '</span> ' + badgeOf('fic') + '</p>' +
           '<h3>' + esc(it.name) + '</h3><p class="small muted">' + esc(it.role) + '</p><dl class="artmeta"><div><dt>Cargo</dt><dd>' + esc(it.role) + '</dd></div><div><dt>Institución</dt><dd>' + esc(lv.body) + '</dd></div><div><dt>Fecha</dt><dd>' + fmtDate(it.date) + '</dd></div><div><dt>Entrevistan</dt><dd>' + esc(it.curso) + ', ' + esc(school(it.school).name) + '</dd></div></dl>' +
           '<p class="small"><strong>Temas:</strong> ' + it.topics.map(esc).join(' · ') + '</p><p class="small"><strong>Origen de las preguntas:</strong> ' + esc(it.origin) + '</p>' +
-          '<p class="note small">' + badgeOf('fic') + ' Entrevista animada de ficción: personajes inventados y voces sintéticas. No es una entrevista a una persona real.</p>' +
+          '<p class="small muted">Entrevista animada con voces sintéticas.</p>' +
           '<details' + (param === it.id ? ' open' : '') + '><summary>Transcripción</summary><dl class="transcript">' + it.transcript.map((l) => '<dt>' + esc(l[0]) + '</dt><dd>' + esc(l[1]) + '</dd>').join('') + '</dl></details></div></article>';
       };
       return '<section class="screen space">' + spaceHead('entrevistas', 'Videoteca de entrevistas que estudiantes hacen a actores institucionales. Las preguntas nacen de situaciones del Congreso Virtual y conectan la ficción con la práctica democrática real.') +
@@ -560,7 +558,7 @@
   const RESOURCES = [
     { id: 'guia', title: 'Guía docente del Congreso Virtual', desc: 'Etapas, simplificaciones declaradas y glosario.', build: () => printable('Guía docente', '<h1>Guía docente del Congreso Virtual</h1><h2>Etapas de la simulación</h2><ol>' + HLL.congress.STAGES.map((s) => '<li><strong>' + esc(s.title) + '</strong> — ' + esc(s.chamber) + ' (' + esc(s.ref) + ')</li>').join('') + '</ol><h2>Simplificaciones didácticas</h2><ul>' + D.simplifications.map((s) => '<li>' + esc(s) + '</li>').join('') + '</ul><h2>Glosario</h2><dl>' + D.glossary.map((g) => '<dt><strong>' + esc(g[0]) + '</strong></dt><dd>' + esc(g[1]) + '</dd>').join('') + '</dl>') },
     { id: 'roles', title: 'Fichas de rol imprimibles', desc: 'Las cinco fichas de misión para trabajar sin conexión.', build: () => printable('Fichas de rol', '<h1>Fichas de rol</h1>' + Object.values(D.roles).map((r) => '<h2>' + esc(r.name) + '</h2><p><strong>Quién sos:</strong> ' + esc(r.who) + '</p><p><strong>Intereses:</strong> ' + esc(r.interests) + '</p><p><strong>Responsabilidades:</strong></p><ul>' + r.responsibilities.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul><p><strong>Misión:</strong> ' + esc(r.mission) + ' <strong>Producto:</strong> ' + esc(r.product) + '</p>').join('')) },
-    { id: 'proyecto', title: 'Proyecto de ley ficticio (expediente inicial)', desc: 'Articulado y fundamentos para imprimir.', build: () => printable('Proyecto de ley', '<p><em>Material ficticio</em></p><h1>' + esc(D.bill.title) + '</h1><p>' + esc(D.bill.expediente) + '</p><h2>Fundamentos</h2><p>' + esc(D.bill.fundamentos) + '</p><p><em>' + esc(D.bill.formula) + '</em></p><ol>' + D.bill.articles.map((a) => '<li><strong>' + esc(a.title) + '.</strong> ' + esc(a.text) + '</li>').join('') + '</ol>') }
+    { id: 'proyecto', title: 'Proyecto de ley (expediente inicial)', desc: 'Articulado y fundamentos para imprimir.', build: () => printable('Proyecto de ley', '<h1>' + esc(D.bill.title) + '</h1><p>' + esc(D.bill.expediente) + '</p><h2>Fundamentos</h2><p>' + esc(D.bill.fundamentos) + '</p><p><em>' + esc(D.bill.formula) + '</em></p><ol>' + D.bill.articles.map((a) => '<li><strong>' + esc(a.title) + '.</strong> ' + esc(a.text) + '</li>').join('') + '</ol>') }
   ];
   const profes = {
     render() {

@@ -233,3 +233,6 @@ body[data-screen="bienvenida"] .cv-hero { margin-top: -1.4rem; background: linea
 .cv-banner { max-width: 1240px; }
 .space-head.with-banner { display: block; max-width: none; }
 .space-banner { border-radius: 14px; box-shadow: 6px 6px 0 var(--yellow), var(--shadow); margin: .4rem 0 1.1rem; }
+
+.home .about { background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow); border-left: 8px solid var(--gold); padding: .2rem 1.5rem 1rem; margin-top: 1.6rem; }
+.about .sectitle { margin-top: 1rem; font-size: 1.4rem; }
