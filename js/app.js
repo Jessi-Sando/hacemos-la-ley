@@ -51,12 +51,14 @@
     nav.innerHTML = '<ol>' + D.steps.map((step) => {
       const ok = allowed(step.id);
       const doneCls = idx(step.id) < s.maxStep ? ' done' : '';
-      const inner = '<span class="pn">' + step.n + '</span><span class="pl">' + esc(step.label) + '</span>';
+      const inner = '<span class="pl">' + esc(step.label) + '</span>';
       return '<li class="' + (step.id === cur ? 'cur' : '') + doneCls + (ok ? '' : ' locked') + '">' +
         (ok ? '<a href="#/' + step.id + '"' + (step.id === cur ? ' aria-current="page"' : '') + '>' + inner + '</a>'
             : '<span aria-disabled="true" title="Se habilita al completar la pantalla anterior">' + inner + '<span class="sr"> (bloqueada)</span></span>') + '</li>';
     }).join('') + '</ol>';
     nav.hidden = idx(cur) < 1;
+    const curLi = nav.querySelector('li.cur'); const ol = nav.querySelector('ol');
+    if (curLi && ol && ol.scrollWidth > ol.clientWidth) ol.scrollLeft = curLi.offsetLeft - (ol.clientWidth - curLi.offsetWidth) / 2;
     renderSpacebar(cur);
 
     const chip = document.getElementById('rolechip');

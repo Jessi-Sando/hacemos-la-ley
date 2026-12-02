@@ -19,10 +19,6 @@
   .navbtn span { display: none; }
   .navbtn { padding: .55rem; }
   #btn-expediente span { display: inline; }
-  .progress .pl { display: none; }
-  .progress li { min-width: 44px; }
-  .progress li.cur .pl { display: inline; }
-  .progress li.cur { flex: 3 1 auto; }
 }
 
 @media (max-width: 640px) {
@@ -45,7 +41,4 @@
   .simbar-badge { padding-right: .6rem; }
   .toast { bottom: 70px; border-radius: 14px; }
   .docs { grid-template-columns: 1fr; }
-  .progress li.cur .pl { display: none; }
-  .progress li.cur { flex: 1 1 0; }
-  .progress a, .progress li > span { justify-content: center; padding: .45rem .3rem; }
 }

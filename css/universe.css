@@ -236,3 +236,10 @@ body[data-screen="bienvenida"] .cv-hero { margin-top: -1.4rem; background: linea
 
 .home .about { background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow); border-left: 8px solid var(--gold); padding: .2rem 1.5rem 1rem; margin-top: 1.6rem; }
 .about .sectitle { margin-top: 1rem; font-size: 1.4rem; }
+
+/* Barra de progreso sin números */
+.progress li { min-width: max-content; }
+.progress a, .progress li > span { justify-content: center; text-align: center; white-space: nowrap; padding: .55rem .9rem; }
+.progress li.done a { border-bottom: 3px solid var(--blue); }
+.progress li.cur a { border-color: var(--gold); }
+@media (max-width: 640px) { .progress a, .progress li > span { padding: .45rem .7rem; font-size: .82rem; } }
